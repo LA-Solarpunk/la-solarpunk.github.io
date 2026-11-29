@@ -1,13 +1,12 @@
 ---
 created: 2026-11-29T11:40
-updated: 2026-11-29T11:44
+updated: 2026-11-29T11:47
 title: Conflict Resolution
 author: LA Solar Punk
 layout: post-no-feature
 date: 2026-11-29
 description: Conflict Resolution at LA Solar Punk
 ---
-# Conflict Resolution
 Conflict is inevitable in any consistent group of people. It's best to have structures in place for how to manage conflict in a healthy way. Conflict is often seen as a bad or dangerous thing, but with the right approach conflict can actually be a regenerative and positive way to grow.
 
 This document covers concepts on how we might handle conflict resolution as a group.
