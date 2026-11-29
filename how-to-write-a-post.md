@@ -5,7 +5,7 @@ description: A quick guide to adding new posts to this site.
 category: articles
 hidden: true
 created: 2026-11-29T10:05
-updated: 2026-11-29T12:37
+updated: 2026-11-29T14:05
 author: LNSY
 date: 2026-11-29
 ---
@@ -23,4 +23,4 @@ Our template for posts can be found in the templates/post.md file.
 
 We use wikilinks for internal links, if you want to reference another file you will use `[[path to file without the trailing .md]]`. Tools like Obsidian have helpers to make internal links easy. 
 
-Request access to the website (here)[https://github.com/LA-Solarpunk/la-solarpunk.github.io] to make changes. Here is a tutorial on how to do that: https://github.nih.gov/start/access/repo .
+Request access to the website [here](https://github.com/LA-Solarpunk/la-solarpunk.github.io) to make changes. [Here is a tutorial on how to do that](https://github.nih.gov/start/access/repo).
