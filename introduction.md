@@ -22,4 +22,4 @@ As a group, we are exploring this idea in practice. We are building and developi
 8. Introduce yourself in the main LA Solarpunk thread: [https://discordapp.com/channels/1307409684390608946/1524195467238441100](https://discordapp.com/channels/1307409684390608946/1524195467238441100) and let us know what kinds of things you’re interested in
 9. You can either connect to an existing project or if you have something you’re working on already you can introduce that to the group**
 
-## Feed
+# Feed
