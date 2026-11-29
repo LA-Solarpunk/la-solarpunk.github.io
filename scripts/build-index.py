@@ -7,7 +7,7 @@ a series of headings and paragraphs:
 
     ## [[2026-06-21-westwood-greenway|Visiting the Westwood Greenway]]
 
-    _2026-06-21_
+    ### 2026-06-21
 
     Volunteering at the greenway
 
@@ -17,10 +17,11 @@ rerun this script (the GitHub Actions workflow does so on every push).
 Each entry starts with a level-two Markdown heading containing a
 wikilink, ``[[path-without-.md|Title]]``, using the file's front-matter
 `title:` when present, then its first `# Heading`, then a humanised
-version of the file name. A date from the `YYYY-MM-DD-` file-name
-prefix is shown underneath as an emphasized line, and a front-matter
-`description:` follows as its own paragraph. Entries are sorted newest
-first by that date prefix; undated files follow, in title order.
+version of the file name. The file's front-matter `date:` (falling
+back to its `YYYY-MM-DD-` file-name prefix) is shown underneath as a
+level-three heading, and a front-matter `description:` follows as its
+own paragraph. Entries are sorted newest first by that date; undated
+files follow, in title order.
 
 Usage:
     python3 scripts/build-index.py              # regenerate index.md
@@ -58,6 +59,7 @@ SKIP_DIRS = {"_site", "dist", "node_modules", "vendor", "__pycache__",
              "scripts", "templates"}
 
 DATE_PREFIX = re.compile(r"^(\d{4}-\d{2}-\d{2})-(.+)$")
+DATE_VALUE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
 
 # Media extensions the renderer's ![[...]] embed handler recognises.
 MEDIA_EXTS = {
@@ -156,21 +158,28 @@ def description_for(path: Path) -> str:
     return " ".join(front_matter(text).get("description", "").split())
 
 
+def date_for(path: Path) -> str:
+    """Effective date: front-matter `date:`, else filename prefix."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    match = DATE_VALUE.match(front_matter(text).get("date", ""))
+    if match:
+        return match.group(1)
+    match = DATE_PREFIX.match(path.stem)
+    return match.group(1) if match else ""
+
+
 def sort_key(path: Path) -> tuple[str, str, str]:
-    """Newest first by date prefix, then title, then path."""
-    date = DATE_PREFIX.match(path.stem)
-    # Negating the date string gives descending order within an
-    # ascending sort; undated files (empty date) sort last.
-    return (date.group(1) if date else "", title_for(path).lower(),
+    """By effective date, then title, then path."""
+    return (date_for(path), title_for(path).lower(),
             path.relative_to(ROOT).as_posix())
 
 
 def render_entries(files: list[Path]) -> str:
     ordered = sorted(files, key=sort_key, reverse=False)
     # Newest first: sort dated entries descending, undated last.
-    dated = [p for p in ordered if DATE_PREFIX.match(p.stem)]
-    undated = [p for p in ordered if not DATE_PREFIX.match(p.stem)]
-    dated.sort(key=lambda p: DATE_PREFIX.match(p.stem).group(1), reverse=True)
+    dated = [p for p in ordered if date_for(p)]
+    undated = [p for p in ordered if not date_for(p)]
+    dated.sort(key=date_for, reverse=True)
     entries = []
     for path in dated + undated:
         rel = path.relative_to(ROOT).as_posix()
@@ -180,9 +189,9 @@ def render_entries(files: list[Path]) -> str:
         # A title containing | or ] would break the wikilink syntax.
         title = title_for(path).replace("|", "/").replace("]", "")
         blocks = [f"## [[{target}|{title}]]"]
-        date = DATE_PREFIX.match(path.stem)
+        date = date_for(path)
         if date:
-            blocks.append(f"_{date.group(1)}_")
+            blocks.append(f"### {date}")
         description = description_for(path)
         if description:
             blocks.append(description)
