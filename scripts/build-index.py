@@ -3,7 +3,8 @@
 
 index.md is fully generated -- there are no marker comments wrapping
 the entries, so the file the renderer in index.html displays is simply
-a series of headings and paragraphs:
+the contents of introduction.md followed by a series of headings and
+paragraphs:
 
     ## [[2026-06-21-westwood-greenway|Visiting the Westwood Greenway]]
 
@@ -22,6 +23,9 @@ back to its `YYYY-MM-DD-` file-name prefix) is shown underneath as a
 level-three heading, and a front-matter `description:` follows as its
 own paragraph. Entries are sorted newest first by that date; undated
 files follow, in title order.
+
+introduction.md is prepended to the page (including its front matter)
+and is deliberately not listed as an entry alongside the other posts.
 
 Usage:
     python3 scripts/build-index.py              # regenerate index.md
@@ -51,6 +55,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX_FILE = ROOT / "index.md"
+INTRODUCTION_FILE = ROOT / "introduction.md"
 
 # Directories that are never scanned for Markdown and never copied to
 # the deployable site. Anything hidden (``.git``, ``.github``, ...) is
@@ -82,11 +87,17 @@ def is_skipped(path: Path) -> bool:
 
 
 def find_markdown_files() -> list[Path]:
-    """Every Markdown file in the repo, except the generated index."""
+    """Every Markdown file listed in the index.
+
+    The generated index and introduction.md are excluded: the former
+    cannot list itself, and the latter is rendered at the top of the
+    page rather than as an entry.
+    """
+    excluded = {INDEX_FILE.resolve(), INTRODUCTION_FILE.resolve()}
     found = []
     for path in sorted(ROOT.rglob("*.md")):
-        if path.resolve() == INDEX_FILE.resolve():
-            continue  # index.md lists everything but itself
+        if path.resolve() in excluded:
+            continue
         if is_skipped(path):
             continue
         found.append(path)
@@ -199,6 +210,15 @@ def render_entries(files: list[Path]) -> str:
     return "\n\n".join(entries) if entries else "_No posts yet._"
 
 
+def introduction_text() -> str:
+    """The introduction to place above the generated entries."""
+    if not INTRODUCTION_FILE.is_file():
+        return ""
+    return INTRODUCTION_FILE.read_text(
+        encoding="utf-8", errors="replace"
+    ).strip()
+
+
 def check_image_links(files: list[Path]) -> list[str]:
     """Problems with image/media links, in wikilink-embed terms.
 
@@ -208,7 +228,13 @@ def check_image_links(files: list[Path]) -> list[str]:
     ignored, so documenting the old syntax in backticks is fine.
     """
     errors = []
-    for path in files + ([INDEX_FILE] if INDEX_FILE.exists() else []):
+    to_check = list(files)
+    # The introduction is not in `files`, but its embeds end up in the
+    # generated index, so validate it here too.
+    for path in (INTRODUCTION_FILE, INDEX_FILE):
+        if path.is_file() and path not in to_check:
+            to_check.append(path)
+    for path in to_check:
         text = path.read_text(encoding="utf-8", errors="replace")
         text = re.sub(r"```.*?```", "", text, flags=re.S)
         text = re.sub(r"`[^`\n]*`", "", text)
@@ -231,12 +257,13 @@ def check_image_links(files: list[Path]) -> list[str]:
 
 
 def write_index(files: list[Path]) -> None:
-    """Write index.md as the generated list.
+    """Write index.md as the introduction followed by generated entries.
 
     No marker comments: index.md is generated in full on every run,
-    so old marker-wrapped files are replaced by the plain list.
+    so old marker-wrapped files are replaced by the plain content.
     """
-    text = f"{render_entries(files)}\n"
+    parts = [part for part in (introduction_text(), render_entries(files)) if part]
+    text = "\n\n".join(parts) + "\n"
     INDEX_FILE.write_text(text, encoding="utf-8")
 
 
@@ -246,7 +273,12 @@ def build_site(files: list[Path], site_dir: Path) -> None:
         shutil.rmtree(site_dir)
     site_dir.mkdir(parents=True)
 
-    include = files + [INDEX_FILE]
+    include = list(files)
+    # introduction.md is not an index entry, but keep the source file
+    # deployable alongside the other Markdown documents.
+    for path in (INDEX_FILE, INTRODUCTION_FILE):
+        if path.is_file() and path not in include:
+            include.append(path)
     for path in sorted(ROOT.rglob("*")):
         if not path.is_file() or path.suffix.lower() == ".md":
             continue

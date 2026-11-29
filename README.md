@@ -1,8 +1,9 @@
 ---
 created: 2026-11-29T11:53
-updated: 2026-11-29T11:59
+updated: 2026-11-29T12:37
 title: What is LA Solar Punk?
 description: A summary of our ethos and aspirations
+date: 2026-11-29
 ---
 # LA SOLAR PUNK
 

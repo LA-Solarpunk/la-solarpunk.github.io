@@ -5,8 +5,9 @@ description: A quick guide to adding new posts to this site.
 category: articles
 hidden: true
 created: 2026-11-29T10:05
-updated: 2026-11-29T11:43
+updated: 2026-11-29T12:37
 author: LNSY
+date: 2026-11-29
 ---
 LA Solar Punk is a [digital garden](https://maggieappleton.com/garden-history) that utilizes [markdown with YAML front matter](https://www.markdownlang.com/advanced/frontmatter.html) to create articles. We use wikilink style for internal links. We use [git](https://git-scm.com/docs/gittutorial) for version management.  
 
