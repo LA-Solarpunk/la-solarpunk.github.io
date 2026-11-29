@@ -24,8 +24,9 @@ Usage:
         # site (index.html, index.md, every Markdown file, and any
         # other static assets) under _site/
 
-The generated index.md itself, build output, VCS/CI metadata, and
-hidden directories are never indexed. Standard library only.
+The generated index.md itself, build output, VCS/CI metadata, hidden
+directories, and the templates/ folder are never indexed. Standard
+library only.
 
 Image/media embeds must use wikilink embed style, ``![[file.jpg|alt]]``
 (the form the renderer in index.html understands, for images, video,
@@ -47,9 +48,9 @@ INDEX_FILE = ROOT / "index.md"
 
 # Directories that are never scanned for Markdown and never copied to
 # the deployable site. Anything hidden (``.git``, ``.github``, ...) is
-# skipped as well, as are ``node_modules`` and build output.
+# skipped as well, as are ``node_modules``, build output, and templates.
 SKIP_DIRS = {"_site", "dist", "node_modules", "vendor", "__pycache__",
-             "scripts"}
+             "scripts", "templates"}
 
 DATE_PREFIX = re.compile(r"^(\d{4}-\d{2}-\d{2})-(.+)$")
 
