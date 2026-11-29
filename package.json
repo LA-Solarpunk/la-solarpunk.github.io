@@ -1,0 +1,9 @@
+{
+  "name": "la-solarpunk-github-io",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LA Solar Punk handbook site",
+  "scripts": {
+    "test": "node scripts/test-routing.mjs"
+  }
+}

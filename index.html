@@ -197,6 +197,12 @@ mark-down {
   <header>
     <h1 class="logo"><a href="http://lasolarpunk.com">LA Solar Punk</a></h1>
   </header>
-  <mark-down src="index.md"></mark-down>
+  <!--
+    Let the renderer choose the document from the URL hash on startup
+    (e.g. index.html#how-to-write-a-post) and fall back to index.md when
+    there is no hash. A hardcoded `src` would make reloads and shared
+    post links show the index instead of the requested post.
+  -->
+  <mark-down index="index.md"></mark-down>
 </body>
 </html>
