@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate index.md: an index of every Markdown file in this repository.
+"""Generate index.md and rss.xml for this repository.
 
 index.md is fully generated -- there are no marker comments wrapping
 the entries, so the file the renderer in index.html displays is simply
@@ -27,12 +27,15 @@ files follow, in title order.
 introduction.md is prepended to the page (including its front matter)
 and is deliberately not listed as an entry alongside the other posts.
 
+rss.xml is also generated at the repository root and includes the most
+recently updated Markdown files.
+
 Usage:
-    python3 scripts/build-index.py              # regenerate index.md
+    python3 scripts/build-index.py              # regenerate index.md and rss.xml
     python3 scripts/build-index.py --site-dir _site
-        # regenerate index.md and assemble a deployable copy of the
-        # site (index.html, index.md, every Markdown file, and any
-        # other static assets) under _site/
+        # regenerate index.md and rss.xml and assemble a deployable
+        # copy of the site (index.html, index.md, rss.xml, every
+        # Markdown file, and any other static assets) under _site/
 
 The generated index.md itself, build output, VCS/CI metadata, hidden
 directories, and the templates/ folder are never indexed. Standard
@@ -51,11 +54,18 @@ import argparse
 import re
 import shutil
 import sys
+from datetime import datetime, timezone
+from email.utils import format_datetime
 from pathlib import Path
+from urllib.parse import quote
+from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX_FILE = ROOT / "index.md"
 INTRODUCTION_FILE = ROOT / "introduction.md"
+RSS_FILE = ROOT / "rss.xml"
+CNAME_FILE = ROOT / "CNAME"
+RSS_LIMIT = 20
 
 # Directories that are never scanned for Markdown and never copied to
 # the deployable site. Anything hidden (``.git``, ``.github``, ...) is
@@ -179,10 +189,82 @@ def date_for(path: Path) -> str:
     return match.group(1) if match else ""
 
 
+def updated_for(path: Path) -> str:
+    """Effective update time: front-matter `updated:`, else `date:`."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    fm = front_matter(text)
+    for key in ("updated", "date"):
+        value = fm.get(key, "").strip()
+        if value:
+            return value
+    match = DATE_PREFIX.match(path.stem)
+    return match.group(1) if match else ""
+
+
 def sort_key(path: Path) -> tuple[str, str, str]:
     """By effective date, then title, then path."""
     return (date_for(path), title_for(path).lower(),
             path.relative_to(ROOT).as_posix())
+
+
+def rss_updated_key(path: Path) -> tuple[float, str, str]:
+    """By effective update time, then title, then path."""
+    return (updated_timestamp(path), title_for(path).lower(),
+            path.relative_to(ROOT).as_posix())
+
+
+def parse_datetime(value: str) -> datetime | None:
+    """Parse common front-matter date/time formats into UTC."""
+    value = value.strip()
+    if not value:
+        return None
+    normalized = value.replace("Z", "+00:00")
+    for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M",
+                "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S"):
+        try:
+            dt = datetime.strptime(normalized, fmt)
+            return dt.replace(tzinfo=timezone.utc)
+        except ValueError:
+            pass
+    try:
+        dt = datetime.fromisoformat(normalized)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def updated_timestamp(path: Path) -> float:
+    dt = parse_datetime(updated_for(path))
+    if dt is not None:
+        return dt.timestamp()
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def site_base_url() -> str:
+    """Canonical site URL from CNAME, or a root-relative fallback."""
+    if not CNAME_FILE.is_file():
+        return ""
+    host = CNAME_FILE.read_text(encoding="utf-8", errors="replace").strip()
+    host = host.splitlines()[0].strip() if host else ""
+    if not host:
+        return ""
+    if host.startswith("http://") or host.startswith("https://"):
+        return host.rstrip("/")
+    return f"https://{host.rstrip('/')}"
+
+
+def item_link(path: Path, base_url: str) -> str:
+    rel = path.relative_to(ROOT).as_posix()
+    target = rel[:-3] if rel.lower().endswith(".md") else rel
+    fragment = quote(target, safe="/")
+    if base_url:
+        return f"{base_url}/index.html#{fragment}"
+    return f"index.html#{fragment}"
 
 
 def render_entries(files: list[Path]) -> str:
@@ -217,6 +299,48 @@ def introduction_text() -> str:
     return INTRODUCTION_FILE.read_text(
         encoding="utf-8", errors="replace"
     ).strip()
+
+
+def render_rss(files: list[Path]) -> str:
+    """Render an RSS 2.0 feed for the most recently updated files."""
+    base_url = site_base_url()
+    ordered = sorted(files, key=rss_updated_key, reverse=True)
+    items = []
+    for path in ordered[:RSS_LIMIT]:
+        title = title_for(path)
+        link = item_link(path, base_url)
+        description = description_for(path)
+        pub_dt = parse_datetime(updated_for(path))
+        pub_date = format_datetime(pub_dt) if pub_dt else ""
+        item = [
+            "    <item>",
+            f"      <title>{escape(title)}</title>",
+            f"      <link>{escape(link)}</link>",
+            f"      <guid isPermaLink=\"false\">{escape(path.relative_to(ROOT).as_posix())}</guid>",
+        ]
+        if pub_date:
+            item.append(f"      <pubDate>{escape(pub_date)}</pubDate>")
+        if description:
+            item.append(f"      <description>{escape(description)}</description>")
+        item.append("    </item>")
+        items.append("\n".join(item))
+
+    channel_link = f"{base_url}/" if base_url else "index.html"
+    self_link = f"{base_url}/rss.xml" if base_url else "rss.xml"
+    now = format_datetime(datetime.now(timezone.utc))
+    channel = [
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+        "<rss version=\"2.0\" xmlns:atom=\"http://www.w3.org/2005/Atom\">",
+        "  <channel>",
+        "    <title>LA Solar Punk</title>",
+        f"    <link>{escape(channel_link)}</link>",
+        "    <description>Recent updates from LA Solar Punk.</description>",
+        f"    <lastBuildDate>{escape(now)}</lastBuildDate>",
+        f"    <atom:link href=\"{escape(self_link)}\" rel=\"self\" type=\"application/rss+xml\" />",
+    ]
+    channel.extend(items)
+    channel.extend(["  </channel>", "</rss>", ""])
+    return "\n".join(channel)
 
 
 def check_image_links(files: list[Path]) -> list[str]:
@@ -267,6 +391,11 @@ def write_index(files: list[Path]) -> None:
     INDEX_FILE.write_text(text, encoding="utf-8")
 
 
+def write_rss(files: list[Path]) -> None:
+    """Write rss.xml for the most recently updated files."""
+    RSS_FILE.write_text(render_rss(files), encoding="utf-8")
+
+
 def build_site(files: list[Path], site_dir: Path) -> None:
     """Assemble a deployable copy of the site under site_dir."""
     if site_dir.exists():
@@ -274,9 +403,9 @@ def build_site(files: list[Path], site_dir: Path) -> None:
     site_dir.mkdir(parents=True)
 
     include = list(files)
-    # introduction.md is not an index entry, but keep the source file
-    # deployable alongside the other Markdown documents.
-    for path in (INDEX_FILE, INTRODUCTION_FILE):
+    # introduction.md is not an index entry, but keep the source files
+    # deployable alongside the other Markdown documents and feed.
+    for path in (INDEX_FILE, INTRODUCTION_FILE, RSS_FILE):
         if path.is_file() and path not in include:
             include.append(path)
     for path in sorted(ROOT.rglob("*")):
@@ -315,7 +444,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: {error}", file=sys.stderr)
         return 1
     write_index(files)
+    write_rss(files)
     print(f"index.md: listed {len(files)} Markdown file(s)")
+    print(f"rss.xml: listed {min(len(files), RSS_LIMIT)} most recently updated file(s)")
     for path in sorted(files, key=lambda p: p.relative_to(ROOT).as_posix()):
         print(f"  - {path.relative_to(ROOT).as_posix()}")
 

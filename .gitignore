@@ -58,3 +58,6 @@ build-iPhoneSimulator/
 
 # Build output (scripts/build-index.py --site-dir _site)
 _site/
+
+# Generated feed (scripts/build-index.py)
+rss.xml
