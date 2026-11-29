@@ -5,17 +5,18 @@ index.md is fully generated -- there are no marker comments wrapping
 the list, so the file the renderer in index.html displays is simply
 a Markdown list:
 
-    - [[2026-06-21-westwood-greenway|Visiting the Westwood Greenway]] — 2026-06-21
-    - [[2026-06-18-how-to-write-a-post|How to Write a Blog Post]] — 2026-06-18
+    - [[2026-06-21-westwood-greenway|Visiting the Westwood Greenway]] — 2026-06-21 — Volunteering at the greenway
+    - [[2026-06-18-how-to-write-a-post|How to Write a Blog Post]] — 2026-06-18 — A quick guide to new posts
 
 Do not edit index.md by hand; edit the Markdown posts themselves and
 rerun this script (the GitHub Actions workflow does so on every push).
 
 Each entry is a wikilink, ``[[path-without-.md|Title]]``, using the
 file's front-matter `title:` when present, then its first `# Heading`,
-then a humanised version of the file name. Entries are sorted newest
-first by the `YYYY-MM-DD-` prefix in the file name; undated files
-follow, in title order.
+then a humanised version of the file name. A front-matter `description:`
+is appended to the entry when present. Entries are sorted newest first
+by the `YYYY-MM-DD-` prefix in the file name; undated files follow, in
+title order.
 
 Usage:
     python3 scripts/build-index.py              # regenerate index.md
@@ -86,18 +87,52 @@ def find_markdown_files() -> list[Path]:
     return found
 
 
+def front_matter(text: str) -> dict[str, str]:
+    """Simple `key: value` pairs from a YAML front-matter block.
+
+    Standard library only: handles quoted scalars and `>`/`|` blocks,
+    and ignores comments and nested data (which the index does not use).
+    """
+    if not text.startswith("---"):
+        return {}
+    end = text.find("\n---", 3)
+    if end == -1:
+        return {}
+
+    fields: dict[str, str] = {}
+    lines = text[3:end].splitlines()
+    i = 0
+    while i < len(lines):
+        match = re.match(r"^([A-Za-z_][\w-]*)\s*:\s*(.*?)\s*$", lines[i])
+        i += 1
+        if not match:
+            continue
+        key, value = match.group(1), match.group(2).strip()
+        if value in {">", "|", ">-", "|-", ">+", "|+"}:
+            folded = value.startswith(">")
+            block = []
+            while i < len(lines) and (
+                not lines[i].strip() or lines[i][0] in " \t"
+            ):
+                block.append(lines[i].strip())
+                i += 1
+            value = (" " if folded else "\n").join(block).strip()
+        elif len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            quote = value[0]
+            value = value[1:-1]
+            if quote == '"':
+                value = re.sub(r'\\(["\\])', r"\1", value)
+        fields[key] = value
+    return fields
+
+
 def title_for(path: Path) -> str:
     """Best display title: front matter, first heading, or file name."""
     text = path.read_text(encoding="utf-8", errors="replace")
 
-    # YAML front matter between the first pair of --- lines.
-    if text.startswith("---"):
-        end = text.find("\n---", 3)
-        if end != -1:
-            for line in text[3:end].splitlines():
-                match = re.match(r"^title\s*:\s*(.+?)\s*$", line)
-                if match:
-                    return match.group(1).strip("\"'")
+    title = front_matter(text).get("title", "")
+    if title:
+        return " ".join(title.split())
 
     for line in text.splitlines():
         match = re.match(r"^#\s+(.+?)\s*#*\s*$", line)
@@ -109,6 +144,12 @@ def title_for(path: Path) -> str:
     if date:
         stem = date.group(2)
     return stem.replace("-", " ").replace("_", " ").title()
+
+
+def description_for(path: Path) -> str:
+    """Front-matter description, collapsed to one index line."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    return " ".join(front_matter(text).get("description", "").split())
 
 
 def sort_key(path: Path) -> tuple[str, str, str]:
@@ -136,6 +177,9 @@ def render_list(files: list[Path]) -> str:
         title = title_for(path).replace("|", "/").replace("]", "")
         date = DATE_PREFIX.match(path.stem)
         suffix = f" — {date.group(1)}" if date else ""
+        description = description_for(path)
+        if description:
+            suffix += f" — {description}"
         items.append(f"- [[{target}|{title}]]{suffix}")
     return "\n".join(items) if items else "_No posts yet._"
 
