@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
-"""Generate index.md: a list of every Markdown file in this repository.
+"""Generate index.md: an index of every Markdown file in this repository.
 
 index.md is fully generated -- there are no marker comments wrapping
-the list, so the file the renderer in index.html displays is simply
-a Markdown list:
+the entries, so the file the renderer in index.html displays is simply
+a series of headings and paragraphs:
 
-    - [[2026-06-21-westwood-greenway|Visiting the Westwood Greenway]] — 2026-06-21 — Volunteering at the greenway
-    - [[2026-06-18-how-to-write-a-post|How to Write a Blog Post]] — 2026-06-18 — A quick guide to new posts
+    ## [[2026-06-21-westwood-greenway|Visiting the Westwood Greenway]]
+
+    _2026-06-21_
+
+    Volunteering at the greenway
 
 Do not edit index.md by hand; edit the Markdown posts themselves and
 rerun this script (the GitHub Actions workflow does so on every push).
 
-Each entry is a wikilink, ``[[path-without-.md|Title]]``, using the
-file's front-matter `title:` when present, then its first `# Heading`,
-then a humanised version of the file name. A front-matter `description:`
-is appended to the entry when present. Entries are sorted newest first
-by the `YYYY-MM-DD-` prefix in the file name; undated files follow, in
-title order.
+Each entry starts with a level-two Markdown heading containing a
+wikilink, ``[[path-without-.md|Title]]``, using the file's front-matter
+`title:` when present, then its first `# Heading`, then a humanised
+version of the file name. A date from the `YYYY-MM-DD-` file-name
+prefix is shown underneath as an emphasized line, and a front-matter
+`description:` follows as its own paragraph. Entries are sorted newest
+first by that date prefix; undated files follow, in title order.
 
 Usage:
     python3 scripts/build-index.py              # regenerate index.md
@@ -161,13 +165,13 @@ def sort_key(path: Path) -> tuple[str, str, str]:
             path.relative_to(ROOT).as_posix())
 
 
-def render_list(files: list[Path]) -> str:
+def render_entries(files: list[Path]) -> str:
     ordered = sorted(files, key=sort_key, reverse=False)
     # Newest first: sort dated entries descending, undated last.
     dated = [p for p in ordered if DATE_PREFIX.match(p.stem)]
     undated = [p for p in ordered if not DATE_PREFIX.match(p.stem)]
     dated.sort(key=lambda p: DATE_PREFIX.match(p.stem).group(1), reverse=True)
-    items = []
+    entries = []
     for path in dated + undated:
         rel = path.relative_to(ROOT).as_posix()
         # Wikilink target: the path without its .md extension; the
@@ -175,13 +179,15 @@ def render_list(files: list[Path]) -> str:
         target = rel[:-3] if rel.lower().endswith(".md") else rel
         # A title containing | or ] would break the wikilink syntax.
         title = title_for(path).replace("|", "/").replace("]", "")
+        blocks = [f"## [[{target}|{title}]]"]
         date = DATE_PREFIX.match(path.stem)
-        suffix = f" — {date.group(1)}" if date else ""
+        if date:
+            blocks.append(f"_{date.group(1)}_")
         description = description_for(path)
         if description:
-            suffix += f" — {description}"
-        items.append(f"- [[{target}|{title}]]{suffix}")
-    return "\n".join(items) if items else "_No posts yet._"
+            blocks.append(description)
+        entries.append("\n\n".join(blocks))
+    return "\n\n".join(entries) if entries else "_No posts yet._"
 
 
 def check_image_links(files: list[Path]) -> list[str]:
@@ -221,7 +227,7 @@ def write_index(files: list[Path]) -> None:
     No marker comments: index.md is generated in full on every run,
     so old marker-wrapped files are replaced by the plain list.
     """
-    text = f"{render_list(files)}\n"
+    text = f"{render_entries(files)}\n"
     INDEX_FILE.write_text(text, encoding="utf-8")
 
 
