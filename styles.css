@@ -67,6 +67,10 @@ html {
 .logo {
   padding: 0;
   margin: 0;
+  font-size: 12pt;
+  margin-left: auto;
+  text-align: right;
+  color: var(--highlight);
 }
 
 .logo a {
@@ -118,7 +122,7 @@ hr {
 mark-down {
   display: block;
   max-width: 48rem;
-  margin: auto;
+  margin-left: 0;
 
 }
 
