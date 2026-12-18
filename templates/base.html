@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="{{ site.language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title and page.url != "/" %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ page.description or site.description }}">
+  <link rel="stylesheet" href="/css/styles.css">
+  {% if feed_url() %}<link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ feed_url() }}">{% endif %}
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <p class="logo"><a href="/">{{ site.title }}</a></p>
+    <nav aria-label="Main">
+      <ul>
+        {% for item in site.nav %}
+        <li><a href="{{ page_url(item.url) }}"{% if page.url == page_url(item.url) %} aria-current="page"{% endif %}>{{ item.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </header>
+  <main id="main" class="content">
+    {% block content %}{{ content }}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <p>{{ site.title }} · <a href="https://github.com/LA-Solarpunk/la-solarpunk.github.io">Edit this site on GitHub</a>{% if feed_url() %} · <a href="{{ feed_url() }}">RSS</a>{% endif %}</p>
+  </footer>
+</body>
+</html>

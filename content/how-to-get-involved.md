@@ -10,7 +10,7 @@ updated: 2026-11-29T13:25
 
 
 1. Sign up using our interest form [here](https://forms.gle/BoX2YwxuLC7MRtBT7) 
-2. Take a look at the (currently very small) handbook: [[README]]
+2. Take a look at the (currently very small) handbook: [[handbook|the handbook]]
 3. Join the CRASH space discord: [https://discord.gg/KcK4XkAdBw](https://discord.gg/KcK4XkAdBw)   
 4. Join the Solarpunk forum in the CRASH space Discord: [https://discordapp.com/channels/1307409684390608946/1524194775161503804](https://discordapp.com/channels/1307409684390608946/1524194775161503804)    
 5. If you don’t have a github account, make one: [https://github.com/signup](https://github.com/signup)    

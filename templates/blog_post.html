@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<article>
+  <header>
+    <h1 class="note-title">{{ page.title }}</h1>
+    <p class="note-date">
+      <time datetime="{{ page.date_str }}">{{ page.date_str }}</time>{% if page.author %} · {{ page.author }}{% endif %}
+    </p>
+  </header>
+  {{ content }}
+  {% if page.prev_post or page.next_post %}
+  <nav class="post-nav" aria-label="More posts">
+    {% if page.next_post %}<p>Older: <a href="{{ page.next_post.url }}">{{ page.next_post.title }}</a></p>{% endif %}
+    {% if page.prev_post %}<p>Newer: <a href="{{ page.prev_post.url }}">{{ page.prev_post.title }}</a></p>{% endif %}
+  </nav>
+  {% endif %}
+</article>
+{% endblock %}

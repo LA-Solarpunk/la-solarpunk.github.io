@@ -1,13 +1,12 @@
-name: Build index and deploy to GitHub Pages
+name: Build with Sonne and deploy to GitHub Pages
 
-# Follows the pattern from
-# https://bykovbrett.net/blog/host-your-website-on-github-pages-free-claude-prompts
-# Every push to main regenerates index.md (a list of every Markdown
-# file), assembles the site in _site/, and publishes it to Pages.
+# Every push to main builds the site with Sonne (content/ -> output/) and
+# publishes output/ to GitHub Pages.
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -16,7 +15,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -25,19 +24,28 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Verify post routing
-        run: npm test
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
 
-      - name: Generate index.md and assemble the site
-        run: python3 scripts/build-index.py --site-dir _site
+      # Sonne is not on PyPI (the `sonne` package there is another project).
+      - name: Install Sonne
+        run: pip install "git+https://github.com/MarkCarsonDev/Sonne.git@main"
+
+      # --a11y-strict fails the build on accessibility problems Sonne can detect.
+      - name: Build the site
+        run: sonne build --no-progress --yes --a11y-strict
 
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
 
       - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
-          path: _site
+          path: output
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

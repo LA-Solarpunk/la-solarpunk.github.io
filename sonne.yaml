@@ -1,0 +1,47 @@
+# LA Solar Punk — built with Sonne (https://github.com/MarkCarsonDev/Sonne).
+# Every key is documented in Sonne's README ("Configuration → Reference").
+
+site:
+  title: LA Solar Punk
+  base_url: https://lasolarpunk.com
+  description: A maker collective building sustainable and resilient technology in Los Angeles.
+  author: LA Solar Punk
+  language: en
+  nav:
+    - text: Home
+      url: /
+    - text: Handbook
+      url: /handbook/
+    - text: Posts
+      url: /posts/
+    - text: Get involved
+      url: /how-to-get-involved/
+    - text: Resources
+      url: /resources/
+
+content:
+  # Obsidian-style [[links]] and ![[image.jpg|alt]] embeds, so the content
+  # folder works as an Obsidian vault.
+  wikilinks: true
+
+blog:
+  directory: posts
+  url_pattern: "{slug}"
+  posts_per_page: 20
+  date_archives: false
+  rss:
+    # Same address as the old site's feed, so subscribers keep receiving it.
+    path: rss.xml
+  taxonomies:
+    categories:
+      enabled: false
+
+images:
+  # Off for now to keep the current look; revisit with the CSS redesign.
+  dither: false
+  formats: [webp, jpg]
+  # Only resize images a page or post actually uses.
+  only_used: true
+
+# GitHub Pages serves folders at /name/; linking there avoids a redirect.
+url_style: directory

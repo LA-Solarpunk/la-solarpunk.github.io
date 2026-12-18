@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block head %}
+  {# The old site showed every note at /#<file-name>; send those links on. #}
+  <script>
+    (function () {
+      var links = {{ data.old_links | tojson }};
+      var name = decodeURIComponent(location.hash.slice(1));
+      if (Object.prototype.hasOwnProperty.call(links, name)) location.replace(links[name]);
+    })();
+  </script>
+{% endblock %}
+{% block content %}
+{{ content }}
+
+<section aria-labelledby="feed">
+  <h2 id="feed">Feed</h2>
+  {% for entry in data.garden %}
+  <article class="feed-entry">
+    <h3><a href="{{ entry.url }}">{{ entry.title }}</a></h3>
+    {% if entry.date %}<p class="note-date"><time datetime="{{ entry.date }}">{{ entry.date }}</time></p>{% endif %}
+    {% if entry.description %}<p>{{ entry.description }}</p>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}
