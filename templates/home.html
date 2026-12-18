@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros.html" import post_meta, tag_links %}
 {% block head %}
   {# The old site showed every note at /#<file-name>; send those links on. #}
   <script>
@@ -14,9 +15,30 @@
   {{ content }}
 </div>
 
+{% set latest = (all_blog_posts | sort(attribute="date", reverse=true) | first) if all_blog_posts else none %}
+{% if latest %}
+<section class="latest" aria-labelledby="latest-title">
+  <div class="feed-head">
+    <h2 id="latest-title">Latest post</h2>
+    <a href="{{ blog_url() }}">All posts</a>
+  </div>
+  <article class="latest-post{% if latest.cover_dithered_url or latest.cover_url %} has-cover{% endif %}">
+    {% if latest.cover_dithered_url or latest.cover_url %}
+    <img class="cover" src="{{ latest.cover_dithered_url or latest.cover_url }}" alt="{{ latest.cover_alt or '' }}" loading="lazy">
+    {% endif %}
+    <div>
+      <h3><a href="{{ latest.full_url }}">{{ latest.title }}</a></h3>
+      {{ post_meta(latest) }}
+      {% if latest.description or latest.excerpt %}<p>{{ latest.description or latest.excerpt }}</p>{% endif %}
+      {{ tag_links(latest.tags) }}
+    </div>
+  </article>
+</section>
+{% endif %}
+
 <section class="feed" aria-labelledby="feed">
   <h2 id="feed" class="label">Feed</h2>
-  {% for entry in data.garden %}
+  {% for entry in data.garden if not latest or entry.url != latest.full_url %}
   <article class="feed-entry">
     <h3><a href="{{ entry.url }}">{{ entry.title }}</a></h3>
     {% if entry.date %}<p class="note-date"><time datetime="{{ entry.date }}">{{ entry.date }}</time></p>{% endif %}

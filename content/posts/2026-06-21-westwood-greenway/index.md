@@ -1,8 +1,11 @@
 ---
-layout: post-no-feature
 title: "Visiting the Westwood Greenway"
 date: 2026-06-21
 description: "We spent a morning volunteering with the watering team at the Westwood Greenway and learned a lot more than we expected."
+categories: [field notes]
+tags: [native plants, volunteering, Westwood Greenway]
+cover_img: charles_teaching.jpg
+cover_alt: "Charles talking with volunteers among the plants at the Westwood Greenway"
 ---
 
 ![[charles_teaching.jpg|charles teaching]]

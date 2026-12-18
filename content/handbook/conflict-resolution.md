@@ -3,7 +3,6 @@ created: 2026-11-29T11:40
 updated: 2026-11-29T13:05
 title: Conflict Resolution
 author: LA Solarpunk
-layout: post-no-feature
 date: 2026-11-29
 description: Conflict Resolution at LA Solarpunk
 ---

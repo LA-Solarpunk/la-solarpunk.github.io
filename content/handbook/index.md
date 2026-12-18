@@ -1,13 +1,11 @@
 ---
 created: 2026-11-29T11:53
 updated: 2026-11-29T12:37
-title: What is LA Solarpunk?
+title: Handbook
 description: A summary of our ethos and aspirations
 date: 2026-11-29
 ---
-# LA SOLARPUNK
-
-This repo holds the LA solarpunk group handbook. It currently covers the following:
+This is the LA Solarpunk group handbook. It currently covers the following:
 
 - [[governance|Group structure and management]]
 - [[conflict-resolution|Conflict Resolution]]

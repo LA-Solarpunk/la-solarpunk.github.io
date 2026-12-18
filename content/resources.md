@@ -3,7 +3,6 @@ created: 2026-11-29T11:45
 updated: 2026-11-29T12:12
 title: Resources
 author: LNSY
-layout: post-no-feature
 date: 2026-11-29
 description: Solarpunk Resources around Los Angeles
 ---

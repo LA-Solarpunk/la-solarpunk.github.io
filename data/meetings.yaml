@@ -1,0 +1,19 @@
+# When the group meets. scripts/meetings.py works out the next meeting from
+# this on every build; the line under the navigation and the Get involved
+# page show it. The site rebuilds every night, so the date stays current.
+#
+# The sentence describing the schedule is site.status in sonne.yaml: change
+# it too if the schedule changes.
+
+place: CRASH Space, Culver City
+
+# Which weekday, and which of them in each month (1 = first ... 5 = fifth).
+weekday: Thursday
+weeks: [2, 4]
+
+# Meetings that are off (holidays, moves), as YYYY-MM-DD. For example:
+#   cancelled: [2026-12-24]
+cancelled: []
+
+# One-off meetings outside the schedule, as YYYY-MM-DD.
+extra: []

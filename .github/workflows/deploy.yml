@@ -1,13 +1,17 @@
 name: Build with Sonne and deploy to GitHub Pages
 
 # Every push to main builds the site with Sonne (content/ -> output/) and
-# publishes output/ to GitHub Pages.
+# publishes output/ to GitHub Pages. It also rebuilds every night, so the
+# "Next meeting" date (scripts/meetings.py) moves on by itself. Pull requests
+# are built, to catch problems, but not published.
 
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "5 8 * * *"   # 08:05 UTC: just after midnight in Los Angeles
 
 permissions:
   contents: read
@@ -29,8 +33,11 @@ jobs:
           python-version: "3.12"
 
       # Sonne is not on PyPI (the `sonne` package there is another project).
+      # Pinned to one commit, so changes to Sonne reach the site only when
+      # this line is updated. Preview with the same commit:
+      #   pip install "git+https://github.com/MarkCarsonDev/Sonne.git@<commit>"
       - name: Install Sonne
-        run: pip install "git+https://github.com/MarkCarsonDev/Sonne.git@main"
+        run: pip install "git+https://github.com/MarkCarsonDev/Sonne.git@7ed4125aa9edc83c56b1de324588581358ecbf9a"
 
       # --a11y-strict fails the build on accessibility problems Sonne can detect.
       - name: Build the site

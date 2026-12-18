@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% from "macros.html" import post_section %}
+{% block content %}{{ post_section([("Tags", tag_url())], page.tag, page.posts) }}{% endblock %}

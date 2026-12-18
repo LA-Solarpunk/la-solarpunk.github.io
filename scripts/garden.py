@@ -25,13 +25,21 @@ def _day(value):
     return str(value or "")[:10]
 
 
+def _note_name(source_path):
+    """The name the old site used for a note: its file name, or its folder's
+    name for an index.md (a post kept in its own folder with its photos)."""
+    path = Path(source_path)
+    return path.parent.name if path.stem == "index" else path.stem
+
+
 entries = []
 old_links = {}
 
 for page in get_variable("all_pages", []):
-    stem = Path(page["source_path"]).stem
-    old_links[stem] = page["url"]
-    if page["url"] == "/" or page.get("hidden"):
+    if page["url"] == "/":
+        continue
+    old_links[_note_name(page["source_path"])] = page["url"]
+    if page.get("hidden"):
         continue
     entries.append(
         {
@@ -46,7 +54,7 @@ for page in get_variable("all_pages", []):
     )
 
 for post in get_variable("all_blog_posts", []):
-    old_links[Path(post["source_path"]).stem] = post["full_url"]
+    old_links[_note_name(post["source_path"])] = post["full_url"]
     entries.append(
         {
             "title": post["title"],
@@ -58,7 +66,6 @@ for post in get_variable("all_blog_posts", []):
     )
 
 # The handbook was README.md on the old site.
-old_links.pop("index", None)
 for page in get_variable("all_pages", []):
     if Path(page["source_path"]).parent.name == "handbook" and Path(page["source_path"]).stem == "index":
         old_links["README"] = page["url"]

@@ -33,8 +33,12 @@
   --gutter: clamp(1.25rem, 5vw, 3.5rem);
 }
 
+/* Dark follows the visitor's device, unless they picked a mode with the
+   toggle (data-scheme on <html>, set by js/scheme.js). The dark values are
+   written twice because one selector can't say "device is dark and no
+   choice was made, or dark was chosen". Change both together. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-scheme="light"]) {
     --paper: #141613;
     --ink: #e4e6dc;
     --muted: #a0a697;    /* 7.3:1 on night */
@@ -44,6 +48,17 @@
     --print: url(#print-dark);
   }
 }
+:root[data-scheme="dark"] {
+  --paper: #141613;
+  --ink: #e4e6dc;
+  --muted: #a0a697;
+  --green: #a9cf92;
+  --rule: #e4e6dc33;
+  --wash: #e4e6dc12;
+  --print: url(#print-dark);
+}
+:root[data-scheme="light"] { color-scheme: light; }
+:root[data-scheme="dark"] { color-scheme: dark; }
 
 /* ---------- Page ---------- */
 
@@ -137,15 +152,35 @@ a:hover { color: var(--green); text-decoration-thickness: 0.14em; }
 }
 .logo:hover { color: var(--green); text-decoration: underline; }
 
-/* When the group meets: a quiet line, like solar's status banner. */
-.status {
-  margin: 0;
-  padding: 0.55rem var(--gutter);
+/* When the group meets: a quiet line, like solar's status banner.
+   The light/dark switch sits at its far end. */
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1.5rem;
+  padding: 0.45rem var(--gutter);
   border-bottom: 1px solid var(--rule);
   font-family: var(--mono);
   font-size: 0.78rem;
   color: var(--muted);
 }
+.status { margin: 0; }
+
+.scheme-toggle {
+  margin-left: auto;
+  min-height: 24px;
+  padding: 0.2em 0.6em;
+  font: inherit;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.scheme-toggle:hover { color: var(--green); border-color: var(--green); }
+.scheme-toggle[hidden] { display: none; }
 
 /* ---------- The reading column ---------- */
 
@@ -312,7 +347,8 @@ img { max-width: 100%; height: auto; }
 /* ---------- Feed (home page and post list) ---------- */
 
 .feed { margin-top: 3.5rem; }
-.column > .feed:first-child { margin-top: 0; }
+.column > .feed:first-child,
+.crumb + .feed { margin-top: 0; }
 .feed > h1,
 .feed > h2 {
   margin: 0;
@@ -320,6 +356,26 @@ img { max-width: 100%; height: auto; }
   border-bottom: 1px solid var(--rule);
 }
 .feed > h2 { font-size: 1.5rem; }
+
+/* A section heading with a link at its far end ("All posts", "All tags"). */
+.feed-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.feed-head h1,
+.feed-head h2 { margin: 0; }
+.feed-head h2 { font-size: 1.5rem; }
+.feed-head a {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.feed-head a:hover { color: var(--green); }
 
 .feed-entry {
   padding: 1.25rem 0 1.3rem;
@@ -337,6 +393,92 @@ img { max-width: 100%; height: auto; }
 .feed-entry h3 a:hover { text-decoration: underline; }
 .feed-entry .note-date { margin: 0.2rem 0 0.45rem; }
 .feed-entry p:last-child { margin: 0; }
+
+/* Tags: small machine labels, each a link to its tag's page. */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.8;
+}
+.tag-list a { color: var(--muted); }
+.tag-list a:hover { color: var(--green); }
+article > .tag-list { margin: -0.4rem 0 1.5rem; }
+
+/* Other ways into the posts: categories, tags, years. */
+.browse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.note-date .category { color: inherit; }
+.note-date .category:hover { color: var(--green); }
+/* On a post: date line, reading time, tags, packed together. */
+.note-date:has(+ .reading-time) { margin-bottom: 0.15rem; }
+.reading-time {
+  margin: 0 0 2.25rem;
+  font: 0.75rem var(--mono);
+  color: var(--muted);
+}
+.reading-time:has(+ .tag-list) { margin-bottom: 0; }
+.reading-time + .tag-list { margin: 0.35rem 0 1.75rem; }
+
+/* The tag index: every tag and how many posts carry it. */
+.tag-index {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.tag-index li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.tag-index .count { font: 0.75rem var(--mono); color: var(--muted); }
+
+/* The newest post on the home page: its photo beside the summary. */
+.latest { margin-top: 3.5rem; }
+.latest-post { padding: 1.4rem 0 1.5rem; border-bottom: 1px solid var(--rule); }
+.latest-post.has-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.latest-post .cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  filter: var(--print);
+}
+.latest-post h3 { margin: 0; font-size: 1.45rem; line-height: 1.2; letter-spacing: -0.015em; }
+.latest-post h3 a { text-decoration: none; }
+.latest-post h3 a:hover { text-decoration: underline; }
+.latest-post .note-date { margin: 0.3rem 0 0.6rem; }
+.latest-post p { margin: 0 0 0.4rem; }
+.latest + .feed { margin-top: 3rem; }
+
+/* Other posts that share tags, at the foot of a post. */
+.related {
+  margin-top: 3.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+.related h2 { margin: 0 0 0.5rem; font-size: 1.2rem; }
+.related ul { margin: 0; padding-left: 1.2rem; }
+.related + .post-nav { margin-top: 1.5rem; }
 
 /* Newer / older at the foot of a post. */
 .post-nav {
@@ -393,11 +535,13 @@ img { max-width: 100%; height: auto; }
   .logo { margin-left: 0; font-size: 1.3rem; }
   .column { padding-top: 2rem; }
   .post-nav { flex-direction: column; }
+  .latest-post.has-cover { grid-template-columns: 1fr; gap: 1rem; }
   .post-nav a { max-width: none; }
 }
 
 /* Visitors who asked for more contrast get plain photos and solid rules. */
 @media (prefers-contrast: more) {
   :root { --rule: var(--ink); }
-  .prose .dithered-image-figure img { filter: none; }
+  .prose .dithered-image-figure img,
+  .latest-post .cover { filter: none; }
 }

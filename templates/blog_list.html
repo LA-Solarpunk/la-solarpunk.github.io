@@ -1,13 +1,19 @@
 {% extends "base.html" %}
+{% from "macros.html" import post_entry %}
 {% block content %}
 <section class="feed" aria-labelledby="posts-title">
-  <h1 id="posts-title">Posts</h1>
+  <div class="feed-head">
+    <h1 id="posts-title">Posts</h1>
+    {# Other ways in: by category, by tag, by year. #}
+    {% set years = all_blog_posts | map(attribute="date") | map(attribute="year") | unique | sort(reverse=true) | list %}
+    <ul class="browse" aria-label="Browse posts">
+      {% if category_url() and categories %}<li><a href="{{ category_url() }}">Categories</a></li>{% endif %}
+      {% if tag_url() and tags %}<li><a href="{{ tag_url() }}">Tags</a></li>{% endif %}
+      {% for year in years %}<li><a href="{{ archive_url(year) }}">{{ year }}</a></li>{% endfor %}
+    </ul>
+  </div>
   {% for post in page.posts %}
-  <article class="feed-entry">
-    <h2><a href="{{ post.full_url }}">{{ post.title }}</a></h2>
-    <p class="note-date"><time datetime="{{ post.date_str }}">{{ post.date_str }}</time></p>
-    {% if post.description or post.excerpt %}<p>{{ post.description or post.excerpt }}</p>{% endif %}
-  </article>
+  {{ post_entry(post) }}
   {% else %}
   <p>No posts yet.</p>
   {% endfor %}

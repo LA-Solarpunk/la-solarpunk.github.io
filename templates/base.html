@@ -6,6 +6,9 @@
   <title>{% if page.title and page.url != "/" %}{{ page.title }} | {% endif %}{{ site.title }}</title>
   <meta name="description" content="{{ page.description or site.description }}">
   <meta name="color-scheme" content="light dark">
+  {# A light or dark mode picked with the toggle, applied before the page
+     draws so it doesn't flash. The toggle itself is js/scheme.js. #}
+  <script>try{var s=localStorage.getItem("scheme");if(s==="light"||s==="dark")document.documentElement.dataset.scheme=s}catch(e){}</script>
   <link rel="stylesheet" href="/css/styles.css">
   {% if feed_url() %}<link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ feed_url() }}">{% endif %}
   {% block head %}{% endblock %}
@@ -47,7 +50,15 @@
     </nav>
     <a class="logo" href="/">{{ site.title }}</a>
   </header>
-  {% if site.status %}<p class="status">{{ site.status }}</p>{% endif %}
+  <div class="status-bar">
+    {% if site.status or data.next_meeting %}
+    <p class="status">
+      {{- site.status }}
+      {%- if data.next_meeting %} Next: <time datetime="{{ data.next_meeting.date }}">{{ "today" if data.next_meeting.today else data.next_meeting.label }}</time>.{% endif -%}
+    </p>
+    {% endif %}
+    <button class="scheme-toggle" type="button" hidden>Dark mode</button>
+  </div>
 
   <main id="main" class="column">
     {% block content %}{{ content }}{% endblock %}
@@ -60,5 +71,6 @@
       <li>Built with <a href="https://github.com/MarkCarsonDev/Sonne">Sonne</a> {{ data.compiled_at }}</li>
     </ul>
   </footer>
+  <script defer src="/js/scheme.js"></script>
 </body>
 </html>

@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% from "macros.html" import term_index %}
+{% block content %}{{ term_index("Tags", page.tags, tag_url, "tags") }}{% endblock %}

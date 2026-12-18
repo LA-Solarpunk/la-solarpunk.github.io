@@ -30,13 +30,14 @@ blog:
   directory: posts
   url_pattern: "{slug}"
   posts_per_page: 20
-  date_archives: false
+  # Pages for each year, month and day that has posts: /posts/2026/,
+  # /posts/2026/06/. The posts page links to the years.
+  date_archives: true
   rss:
     # Same address as the old site's feed, so subscribers keep receiving it.
     path: rss.xml
-  taxonomies:
-    categories:
-      enabled: false
+  # Tags (/posts/tags/) and categories (/posts/categories/) come from each
+  # post's front matter: `tags: [a, b]`, `categories: [field notes]`.
 
 images:
   # Photos are dithered to four greys, which makes them a fraction of the

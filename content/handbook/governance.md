@@ -1,7 +1,6 @@
 ---
 title: LA Solarpunk Governance
 author: LA Solarpunk
-layout: post-no-feature
 date: 2026-11-29
 description: Governance Summary for LA Solarpunk
 created: 2026-11-29T11:39
