@@ -1,6 +1,6 @@
 # lasolarpunk.com
 
-The LA Solar Punk website and handbook, built with
+The LA Solarpunk website and handbook, built with
 [Sonne](https://github.com/MarkCarsonDev/Sonne). Every push to `main` builds
 the site and publishes it to GitHub Pages.
 

@@ -1,5 +1,5 @@
 ---
-title: LA Solar Punk
+title: LA Solarpunk
 template: home.html
 created: 2026-11-29T12:53
 updated: 2026-11-29T13:28

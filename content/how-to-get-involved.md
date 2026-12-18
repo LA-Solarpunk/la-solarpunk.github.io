@@ -1,9 +1,9 @@
 ---
-title: How to get Involved with LA Solar Punk
-author: LA Solar Punk
+title: How to get Involved with LA Solarpunk
+author: LA Solarpunk
 layout: post-no-feature
 date: 2026-11-29
-description: How to get involved with LA Solar Punk
+description: How to get involved with LA Solarpunk
 created: 2026-11-29T13:24
 updated: 2026-11-29T13:25
 ---

@@ -1,11 +1,11 @@
 ---
 created: 2026-11-29T11:53
 updated: 2026-11-29T12:37
-title: What is LA Solar Punk?
+title: What is LA Solarpunk?
 description: A summary of our ethos and aspirations
 date: 2026-11-29
 ---
-# LA SOLAR PUNK
+# LA SOLARPUNK
 
 This repo holds the LA solarpunk group handbook. It currently covers the following:
 

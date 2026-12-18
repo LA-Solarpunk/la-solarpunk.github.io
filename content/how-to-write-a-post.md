@@ -9,7 +9,7 @@ updated: 2026-11-29T14:05
 author: LNSY
 date: 2026-11-29
 ---
-LA Solar Punk is a [digital garden](https://maggieappleton.com/garden-history) that utilizes [markdown with YAML front matter](https://www.markdownlang.com/advanced/frontmatter.html) to create articles. We use wikilink style for internal links. We use [git](https://git-scm.com/docs/gittutorial) for version management.  
+LA Solarpunk is a [digital garden](https://maggieappleton.com/garden-history) that utilizes [markdown with YAML front matter](https://www.markdownlang.com/advanced/frontmatter.html) to create articles. We use wikilink style for internal links. We use [git](https://git-scm.com/docs/gittutorial) for version management.  
 
 ## Creating New Files
 

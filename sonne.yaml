@@ -1,11 +1,11 @@
-# LA Solar Punk — built with Sonne (https://github.com/MarkCarsonDev/Sonne).
+# LA Solarpunk — built with Sonne (https://github.com/MarkCarsonDev/Sonne).
 # Every key is documented in Sonne's README ("Configuration → Reference").
 
 site:
-  title: LA Solar Punk
+  title: LA Solarpunk
   base_url: https://lasolarpunk.com
   description: A maker collective building sustainable and resilient technology in Los Angeles.
-  author: LA Solar Punk
+  author: LA Solarpunk
   # Shown in the strip across the top of every page.
   status: We meet the 2nd and 4th Thursday of the month at CRASH Space, Culver City.
   language: en
