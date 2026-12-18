@@ -4,7 +4,7 @@ template: home.html
 created: 2026-11-29T12:53
 updated: 2026-11-29T13:28
 ---
-# What is LA Solarpunk? 
+# What is LA Solarpunk?
 
 From the [Solarpunk Manifesto](https://theanarchistlibrary.org/library/the-solarpunk-community-a-solarpunk-manifesto): “Solarpunk is a movement in speculative fiction, art, fashion, and activism that seeks to answer and embody the question ‘what does a sustainable civilization look like, and how can we get there?’”
 

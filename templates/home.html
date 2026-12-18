@@ -10,10 +10,12 @@
   </script>
 {% endblock %}
 {% block content %}
-{{ content }}
+<div class="prose intro">
+  {{ content }}
+</div>
 
-<section aria-labelledby="feed">
-  <h2 id="feed">Feed</h2>
+<section class="feed" aria-labelledby="feed">
+  <h2 id="feed" class="label">Feed</h2>
   {% for entry in data.garden %}
   <article class="feed-entry">
     <h3><a href="{{ entry.url }}">{{ entry.title }}</a></h3>

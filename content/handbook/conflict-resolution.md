@@ -19,6 +19,7 @@ Conflict is different from disagreement. Disagreement is about ideas, conflict i
 If you are confortable engaging in healthy conflict this section covers some guidelines on how to engage conflict in a positive way.
 
 NVC's core structure has four main components:
+
 1. Observation - observe rather than judge or evaluate. Try not to start from a place of criticism, but from needs, empathy, and concern. Explain the situation without making assumptions about the other parties intent or feelings.
 2. Feelings - state feelings, try and do so from a general and internal perspective rather than an external one. e.g. don't say "you're making me feel X!" instead try "When someone does Y it makes me feel X".  
 3. Needs - clearly identify what the need is behind the feeling.
@@ -46,4 +47,5 @@ If the party can't reach a resolution or gets stuck they should seek out a media
 If there are 2 or more people in conflict who are struggling to resolve it together they can request a mediator from our mediator pool. The mediators will walk the parties through the conflict process as above.
 
 The current mediator pool is:
+
 - Nathan Heidt

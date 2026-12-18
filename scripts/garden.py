@@ -3,7 +3,8 @@
 Sonne runs every scripts/*.py on each build, after it has read all pages
 and posts. This one publishes two variables for templates:
 
-- data.garden: every page and post, newest first, for the home page feed.
+- data.garden: every page and post, newest first, for the home page's
+  Feed.
   Pages with `hidden: true` in their front matter, and the home page
   itself, are left out.
 - data.old_links: old-site address -> new URL. The old site showed every
@@ -38,6 +39,9 @@ for page in get_variable("all_pages", []):
             "url": page["url"],
             "date": _day(page.get("date")),
             "description": page.get("description", ""),
+            # The page's top-level folder under content/ ("handbook"), or ""
+            # at the top level, for templates that group entries.
+            "section": page.get("section", ""),
         }
     )
 
@@ -49,6 +53,7 @@ for post in get_variable("all_blog_posts", []):
             "url": post["full_url"],
             "date": post["date_str"],
             "description": post.get("description") or post.get("excerpt", ""),
+            "section": "posts",
         }
     )
 

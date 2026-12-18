@@ -1,17 +1,16 @@
 {% extends "base.html" %}
 {% block content %}
 <article>
-  <header>
-    <h1 class="note-title">{{ page.title }}</h1>
-    <p class="note-date">
-      <time datetime="{{ page.date_str }}">{{ page.date_str }}</time>{% if page.author %} · {{ page.author }}{% endif %}
-    </p>
-  </header>
-  {{ content }}
+  <nav class="crumb" aria-label="Section"><a href="{{ blog_url() }}">Posts</a> /</nav>
+  <h1 class="note-title">{{ page.title }}</h1>
+  <p class="note-date"><time datetime="{{ page.date_str }}">{{ page.date_str }}</time>{% if page.author %} — {{ page.author }}{% endif %}</p>
+  <div class="prose">
+    {{ content }}
+  </div>
   {% if page.prev_post or page.next_post %}
   <nav class="post-nav" aria-label="More posts">
-    {% if page.next_post %}<p>Older: <a href="{{ page.next_post.url }}">{{ page.next_post.title }}</a></p>{% endif %}
-    {% if page.prev_post %}<p>Newer: <a href="{{ page.prev_post.url }}">{{ page.prev_post.title }}</a></p>{% endif %}
+    {% if page.prev_post %}<a href="{{ page.prev_post.url }}" rel="prev"><span class="post-nav-label">Newer</span>{{ page.prev_post.title }}</a>{% endif %}
+    {% if page.next_post %}<a href="{{ page.next_post.url }}" rel="next"><span class="post-nav-label">Older</span>{{ page.next_post.title }}</a>{% endif %}
   </nav>
   {% endif %}
 </article>

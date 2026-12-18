@@ -6,6 +6,8 @@ site:
   base_url: https://lasolarpunk.com
   description: A maker collective building sustainable and resilient technology in Los Angeles.
   author: LA Solar Punk
+  # Shown in the strip across the top of every page.
+  status: We meet the 2nd and 4th Thursday of the month at CRASH Space, Culver City.
   language: en
   nav:
     - text: Home
@@ -37,11 +39,20 @@ blog:
       enabled: false
 
 images:
-  # Off for now to keep the current look; revisit with the CSS redesign.
-  dither: false
+  # Photos are dithered to four greys, which makes them a fraction of the
+  # size; the stylesheet prints them in the site's two colours. Each has a
+  # button to show the original.
+  dither: true
+  dither_method: bayer
+  dither_colors: 4
+  blog_dithered_max_width: 768
   formats: [webp, jpg]
-  # Only resize images a page or post actually uses.
-  only_used: true
 
 # GitHub Pages serves folders at /name/; linking there avoids a redirect.
 url_style: directory
+
+build:
+  # Show each page's weight (HTML plus images) at its foot.
+  show_page_size: true
+  # Fail the build on accessibility problems Sonne can detect.
+  accessibility_checks: error

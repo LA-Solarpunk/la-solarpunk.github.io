@@ -7,8 +7,8 @@ layout: post-no-feature
 date: 2026-11-29
 description: Solar Punk Resources around Los Angeles
 ---
-https://latoollibrary.org/
-https://www.lapl.org/tech2go
+- <https://latoollibrary.org/>
+- <https://www.lapl.org/tech2go>
 
-https://bikerowave.org/
-https://bicyclekitchen.org/
+- <https://bikerowave.org/>
+- <https://bicyclekitchen.org/>

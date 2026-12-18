@@ -3,29 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title and page.url != "/" %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+  <title>{% if page.title and page.url != "/" %}{{ page.title }} | {% endif %}{{ site.title }}</title>
   <meta name="description" content="{{ page.description or site.description }}">
+  <meta name="color-scheme" content="light dark">
   <link rel="stylesheet" href="/css/styles.css">
   {% if feed_url() %}<link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ feed_url() }}">{% endif %}
   {% block head %}{% endblock %}
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+
+  {# Dithered photos are printed in two colours: the darkest grey becomes
+     the first colour, white the second (styles.css, --print). #}
+  <svg class="print-filters" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <filter id="print-light" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0"/>
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0.118 0.914"/>
+          <feFuncG type="table" tableValues="0.290 0.918"/>
+          <feFuncB type="table" tableValues="0.063 0.882"/>
+        </feComponentTransfer>
+      </filter>
+      <filter id="print-dark" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0"/>
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0.078 0.663"/>
+          <feFuncG type="table" tableValues="0.086 0.812"/>
+          <feFuncB type="table" tableValues="0.075 0.573"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+
   <header class="site-header">
-    <p class="logo"><a href="/">{{ site.title }}</a></p>
-    <nav aria-label="Main">
+    <nav class="site-nav" aria-label="Main">
       <ul>
         {% for item in site.nav %}
-        <li><a href="{{ page_url(item.url) }}"{% if page.url == page_url(item.url) %} aria-current="page"{% endif %}>{{ item.text }}</a></li>
+        {% set url = page_url(item.url) %}
+        <li><a href="{{ url }}"{% if page.url == url %} aria-current="page"{% endif %}>{{ item.text }}</a></li>
         {% endfor %}
       </ul>
     </nav>
+    <a class="logo" href="/">{{ site.title }}</a>
   </header>
-  <main id="main" class="content">
+  {% if site.status %}<p class="status">{{ site.status }}</p>{% endif %}
+
+  <main id="main" class="column">
     {% block content %}{{ content }}{% endblock %}
   </main>
+
   <footer class="site-footer">
-    <p>{{ site.title }} · <a href="https://github.com/LA-Solarpunk/la-solarpunk.github.io">Edit this site on GitHub</a>{% if feed_url() %} · <a href="{{ feed_url() }}">RSS</a>{% endif %}</p>
+    <ul>
+      <li><a href="https://github.com/LA-Solarpunk/la-solarpunk.github.io">Edit on GitHub</a></li>
+      {% if feed_url() %}<li><a href="{{ feed_url() }}">RSS</a></li>{% endif %}
+      <li>Built with <a href="https://github.com/MarkCarsonDev/Sonne">Sonne</a> {{ data.compiled_at }}</li>
+    </ul>
   </footer>
 </body>
 </html>
