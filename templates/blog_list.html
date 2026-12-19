@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "macros.html" import post_entry %}
+{% block content %}
+<section class="feed" aria-labelledby="posts-title">
+  <div class="feed-head">
+    <h1 id="posts-title">Posts</h1>
+    {# Other ways in: by category, by tag, by year. #}
+    {% set years = all_blog_posts | map(attribute="date") | map(attribute="year") | unique | sort(reverse=true) | list %}
+    <ul class="browse" aria-label="Browse posts">
+      {% if category_url() and categories %}<li><a href="{{ category_url() }}">Categories</a></li>{% endif %}
+      {% if tag_url() and tags %}<li><a href="{{ tag_url() }}">Tags</a></li>{% endif %}
+      {% for year in years %}<li><a href="{{ archive_url(year) }}">{{ year }}</a></li>{% endfor %}
+    </ul>
+  </div>
+  {% for post in page.posts %}
+  {{ post_entry(post) }}
+  {% else %}
+  <p>No posts yet.</p>
+  {% endfor %}
+</section>
+{% set pagination = page.pagination %}
+{% if pagination and pagination.total > 1 %}
+<nav class="post-nav" aria-label="Pagination">
+  {% if pagination.has_prev %}<a href="{{ pagination.prev_url }}" rel="prev"><span class="post-nav-label">Newer</span>Page {{ pagination.current - 1 }}</a>{% endif %}
+  {% if pagination.has_next %}<a href="{{ pagination.next_url }}" rel="next"><span class="post-nav-label">Older</span>Page {{ pagination.current + 1 }}</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

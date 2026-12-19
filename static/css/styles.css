@@ -1,0 +1,607 @@
+/* LA Solarpunk
+ *
+ * The original site's layout: a reading column on the left, the name on
+ * the right of the header. A few ideas borrowed from solar.markcarson.dev:
+ *
+ *   - Two voices. Serif for what people wrote, monospace for what the
+ *     machine knows: dates, navigation, image weights, the build.
+ *   - Hairlines, not boxes. Thin rules mark regions; only things you can
+ *     press get a border.
+ *   - Two tones that follow the visitor's light or dark setting.
+ *   - Light pages. System fonts, no frameworks, dithered photos.
+ *
+ * Photos are dithered to four greys by Sonne, then printed here in two
+ * colours (green ink on paper, or sage on night) by the #print filters in
+ * base.html. "view original" shows the real photo.
+ */
+
+/* Headings and the name are set in Bitcount Grid Single, the pixel font
+   from the original site, hosted here (static/fonts, with its licence). */
+@font-face {
+  font-family: "Bitcount Grid Single";
+  src: url("/fonts/bitcount-grid-single.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --paper: #e9eae1;
+  --ink: #161813;
+  --muted: #535a4e;      /* 5.9:1 on paper */
+  --green: #1e4a10;      /* 8.5:1 on paper */
+  --rule: #1618134d;     /* hairline */
+  --wash: #16181310;     /* hover and code background */
+  --print: url(#print-light);
+
+  /* Weight carries rank in the pixel font: the name heaviest, headings
+     solid. Dark mode is a step lighter, since light-on-dark reads bolder. */
+  --display: "Bitcount Grid Single", Charter, Georgia, serif;
+  --display-weight: 600;
+  --name-weight: 800;
+  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --column: 48rem;
+  --gutter: clamp(1.25rem, 5vw, 3.5rem);
+}
+
+/* Dark follows the visitor's device, unless they picked a mode with the
+   toggle (data-scheme on <html>, set by js/scheme.js). The dark values are
+   written twice because one selector can't say "device is dark and no
+   choice was made, or dark was chosen". Change both together. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme="light"]) {
+    --paper: #141613;
+    --ink: #e4e6dc;
+    --muted: #a0a697;    /* 7.3:1 on night */
+    --green: #a9cf92;    /* 10.4:1 on night */
+    --rule: #e4e6dc33;
+    --wash: #e4e6dc12;
+    --print: url(#print-dark);
+    --display-weight: 500;
+    --name-weight: 700;
+  }
+}
+:root[data-scheme="dark"] {
+  --paper: #141613;
+  --ink: #e4e6dc;
+  --muted: #a0a697;
+  --green: #a9cf92;
+  --rule: #e4e6dc33;
+  --wash: #e4e6dc12;
+  --print: url(#print-dark);
+  --display-weight: 500;
+  --name-weight: 700;
+}
+:root[data-scheme="light"] { color-scheme: light; }
+:root[data-scheme="dark"] { color-scheme: dark; }
+
+/* ---------- Page ---------- */
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+::selection { background: var(--green); color: var(--paper); }
+
+a {
+  color: inherit;
+  text-decoration-color: var(--green);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+a:hover { color: var(--green); text-decoration-thickness: 0.14em; }
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -4rem;
+  padding: 0.4rem 0.7rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+.skip-link:focus { top: 0.5rem; }
+
+/* ---------- Header: navigation left, the name right ---------- */
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding: 1.1rem var(--gutter) 0.9rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.site-nav a:hover { color: var(--ink); text-decoration: underline; }
+.site-nav a[aria-current="page"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--green);
+  text-decoration-thickness: 2px;
+}
+
+.logo {
+  margin-left: auto;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: var(--name-weight);
+  color: var(--green);
+  text-decoration: none;
+  transition: font-weight 0.25s ease-out;
+}
+/* Pointing at the name lights it up: the dots grow, like an LED sign. */
+.logo:hover { color: var(--green); font-weight: 900; }
+
+/* When the group meets: a quiet line, like solar's status banner.
+   The light/dark switch sits at its far end. */
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1.5rem;
+  padding: 0.45rem var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.status { margin: 0; }
+
+.scheme-toggle {
+  margin-left: auto;
+  min-height: 24px;
+  padding: 0.2em 0.6em;
+  font: inherit;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.scheme-toggle:hover { color: var(--green); border-color: var(--green); }
+.scheme-toggle[hidden] { display: none; }
+
+/* ---------- The reading column ---------- */
+
+.column {
+  flex: 1;
+  width: 100%;
+  max-width: calc(var(--column) + 2 * var(--gutter));
+  padding: 2.75rem var(--gutter) 4rem;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--serif);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 2.2em 0 0.5em;
+}
+h1 { font-size: clamp(2rem, 5.5vw, 2.75rem); margin-top: 0; }
+
+/* Titles and section heads in the pixel font. Post titles inside lists stay
+   in the serif, so a list reads as text. */
+h1, h2, .latest-post h3 {
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  letter-spacing: 0;
+}
+.feed-entry h2 { font-family: var(--serif); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.2rem; }
+h4 { font-size: 1rem; }
+.prose h1 { font-size: 1.75rem; margin-top: 2.2em; }
+.prose > h1:first-child { margin-top: 0; }
+/* The home page's opening heading is the page title. */
+.intro > h1:first-child { font-size: clamp(2rem, 5.5vw, 2.75rem); }
+
+/* Title and date, as on the old site. */
+.note-title { margin: 0 0 0.35rem; }
+.note-date {
+  margin: 0 0 2.25rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.crumb {
+  margin-bottom: 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.crumb a { color: inherit; text-decoration: none; }
+.crumb a:hover { color: var(--ink); text-decoration: underline; }
+
+.prose > :first-child { margin-top: 0; }
+.prose p { margin: 0 0 1.05em; }
+.prose ul, .prose ol { margin: 0 0 1.05em; padding-left: 1.4em; }
+.prose li { margin: 0.25em 0; }
+.prose li::marker { color: var(--muted); }
+
+.prose blockquote {
+  margin: 1.5em 0;
+  padding-left: 1.1em;
+  border-left: 2px solid var(--green);
+  color: var(--muted);
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 2.5em 0;
+}
+
+code, pre, kbd { font-family: var(--mono); font-size: 0.86em; }
+:not(pre) > code {
+  padding: 0.1em 0.3em;
+  background: var(--wash);
+  border-radius: 3px;
+}
+pre {
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  line-height: 1.5;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  margin: 1.5em 0;
+}
+.prose th, .prose td {
+  text-align: left;
+  padding: 0.45em 0.6em;
+  border-bottom: 1px solid var(--rule);
+}
+
+.wikilink-missing {
+  color: var(--muted);
+  text-decoration: underline dotted;
+}
+
+/* ---------- Photos, printed in two colours ---------- */
+/* Sonne's dithering.css loads after this file, so these rules are scoped
+   to .prose to win over it. */
+
+img { max-width: 100%; height: auto; }
+
+.prose .dithered-image-figure { margin: 2.25rem 0; }
+
+.prose .dithered-image-figure .image-wrapper {
+  position: relative;
+  line-height: 0;
+}
+
+.prose .dithered-image-figure img {
+  display: block;
+  width: 100%;
+  filter: var(--print);
+}
+/* The real photo, untouched. */
+.prose .dithered-image-figure.showing-original img { filter: none; }
+
+.prose .dithered-image-figure figcaption {
+  margin-top: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.prose .caption-text { font-style: normal; }
+
+/* Buttons the dithering script wires up. */
+.prose .request-original-btn,
+.prose .sonne-original-images-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 24px;
+  margin: 0;
+  padding: 0.3em 0.6em;
+  font: 0.75rem/1.2 var(--mono);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.prose .request-original-btn:hover,
+.prose .sonne-original-images-toggle:hover {
+  color: var(--green);
+  border-color: var(--green);
+  background: var(--paper);
+}
+
+.prose .dithered-image-figure .image-wrapper .request-original-btn {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  margin: 0;
+}
+.prose .dither-icon-svg { width: 0.85em; height: 0.85em; }
+
+.prose .sonne-original-images-toggle { margin-bottom: 0.25rem; }
+.prose .sonne-original-images-toggle + .dithered-image-figure { margin-top: 0.75rem; }
+.prose .sonne-original-images-toggle[aria-pressed="true"] {
+  font-weight: normal;
+  color: var(--green);
+  border-color: var(--green);
+}
+
+/* ---------- Feed (home page and post list) ---------- */
+
+.feed { margin-top: 3.5rem; }
+.column > .feed:first-child,
+.crumb + .feed { margin-top: 0; }
+.feed > h1,
+.feed > h2 {
+  margin: 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.feed > h2 { font-size: 1.5rem; }
+
+/* A section heading with a link at its far end ("All posts", "All tags"). */
+.feed-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.feed-head h1,
+.feed-head h2 { margin: 0; }
+.feed-head h2 { font-size: 1.5rem; }
+.feed-head a {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.feed-head a:hover { color: var(--green); }
+
+.feed-entry {
+  padding: 1.25rem 0 1.3rem;
+  border-bottom: 1px solid var(--rule);
+}
+.feed-entry h2,
+.feed-entry h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+}
+.feed-entry h2 a,
+.feed-entry h3 a { text-decoration: none; }
+.feed-entry h2 a:hover,
+.feed-entry h3 a:hover { text-decoration: underline; }
+.feed-entry .note-date { margin: 0.2rem 0 0.45rem; }
+.feed-entry p:last-child { margin: 0; }
+
+/* Tags: small machine labels, each a link to its tag's page. */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.8;
+}
+.tag-list a { color: var(--muted); }
+.tag-list a:hover { color: var(--green); }
+article > .tag-list { margin: -0.4rem 0 1.5rem; }
+
+/* Other ways into the posts: categories, tags, years. */
+.browse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.note-date .category { color: inherit; }
+.note-date .category:hover { color: var(--green); }
+/* On a post: date line, reading time, tags, packed together. */
+.note-date:has(+ .reading-time) { margin-bottom: 0.15rem; }
+.reading-time {
+  margin: 0 0 2.25rem;
+  font: 0.75rem var(--mono);
+  color: var(--muted);
+}
+.reading-time:has(+ .tag-list) { margin-bottom: 0; }
+.reading-time + .tag-list { margin: 0.35rem 0 1.75rem; }
+
+/* The tag index: every tag and how many posts carry it. */
+.tag-index {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.tag-index li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.tag-index .count { font: 0.75rem var(--mono); color: var(--muted); }
+
+/* The newest post on the home page: its photo beside the summary. */
+.latest { margin-top: 3.5rem; }
+.latest-post { padding: 1.4rem 0 1.5rem; border-bottom: 1px solid var(--rule); }
+.latest-post.has-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.latest-post .cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  filter: var(--print);
+}
+.latest-post h3 { margin: 0; font-size: 1.45rem; line-height: 1.2; }
+.latest-post h3 a { text-decoration: none; }
+.latest-post h3 a:hover { text-decoration: underline; }
+.latest-post .note-date { margin: 0.3rem 0 0.6rem; }
+.latest-post p { margin: 0 0 0.4rem; }
+.latest + .feed { margin-top: 3rem; }
+
+/* Upcoming meetings, from CRASH Space's calendar. */
+.upcoming { margin-top: 3.5rem; }
+.upcoming + .latest { margin-top: 3rem; }
+.meetings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.meetings li {
+  display: grid;
+  grid-template-columns: 13.5rem 7.5rem 1fr;
+  gap: 0.2rem 1rem;
+  align-items: baseline;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.meetings time { font-weight: 700; }
+.meetings .time { font: 0.8rem var(--mono); color: var(--muted); }
+.meetings-more { margin: 0.6rem 0 0; font: 0.8rem var(--mono); }
+.meetings-more a { color: var(--muted); }
+.meetings-more a:hover { color: var(--green); }
+.prose ul.meetings { margin: 1rem 0; padding: 0; border-top: 1px solid var(--rule); }
+.prose .meetings-more { margin: 0 0 1.75rem; }
+
+/* Other posts that share tags, at the foot of a post. */
+.related {
+  margin-top: 3.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+.related h2 { margin: 0 0 0.5rem; font-size: 1.2rem; }
+.related ul { margin: 0; padding-left: 1.2rem; }
+.related + .post-nav { margin-top: 1.5rem; }
+
+/* Newer / older at the foot of a post. */
+.post-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+.post-nav a { text-decoration: none; max-width: 48%; }
+.post-nav a[rel="next"] { margin-left: auto; text-align: right; }
+.post-nav a:hover { text-decoration: underline; }
+.post-nav-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* ---------- Footer: what the machine did ---------- */
+
+.site-footer {
+  border-top: 1px solid var(--rule);
+  padding: 1rem var(--gutter);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-footer a { color: inherit; }
+.site-footer a:hover { color: var(--ink); }
+
+/* Sonne's page-weight note (build.show_page_size), set under the footer. */
+#page-size-label {
+  margin: 0 !important;
+  padding: 0 var(--gutter) 1.1rem;
+  font: 0.75rem/1.4 var(--mono) !important;
+  color: var(--muted);
+}
+#page-size-label p { margin: 0; }
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 40rem) {
+  .site-header { flex-direction: column-reverse; align-items: flex-start; }
+  .logo { margin-left: 0; font-size: 1.3rem; }
+  .column { padding-top: 2rem; }
+  .post-nav { flex-direction: column; }
+  .latest-post.has-cover { grid-template-columns: 1fr; gap: 1rem; }
+  .meetings li { grid-template-columns: 1fr auto; }
+  .meetings .title { grid-column: 1 / -1; }
+  .post-nav a { max-width: none; }
+}
+
+/* Visitors who asked for more contrast get plain photos and solid rules. */
+@media (prefers-contrast: more) {
+  :root { --rule: var(--ink); }
+  .prose .dithered-image-figure img,
+  .latest-post .cover { filter: none; }
+}
+
+/* No motion for visitors who asked for less. */
+@media (prefers-reduced-motion: reduce) {
+  .logo { transition: none; }
+}

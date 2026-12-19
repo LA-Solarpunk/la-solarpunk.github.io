@@ -1,9 +1,8 @@
 ---
-title: LA Solar Punk Governance
-author: LA Solar Punk
-layout: post-no-feature
+title: LA Solarpunk Governance
+author: LA Solarpunk
 date: 2026-11-29
-description: Governance Summary for LA Solar Punk
+description: Governance Summary for LA Solarpunk
 created: 2026-11-29T11:39
 updated: 2026-11-29T11:39
 ---
@@ -16,6 +15,7 @@ With that being said, we'll go over group governance and then project lifecycles
 
 ## Group Governance
 As a group we are essentially hosting many different projects. Hosting a project means that we:
+
 - provide volunteer support
 - give the project visibility within the group
 - advocate for the project externally
@@ -24,6 +24,7 @@ As a group we are essentially hosting many different projects. Hosting a project
 We operate on principals of [lazy consensus](https://community.apache.org/committers/decisionMaking.html) and do-ocracy. That means that anyone can propose something within the group and as long as no-one objects within 72 hours the proposal is accepted. 
 
 There are some hard requirements for proposals:
+
 - If a proposal is made to do work with for-profit entities it can be vetoed by any active member of the group. 
 - Proposals must include requirements and have a well defined end-point.
 - Proposals must comply with the mission statement. Any member can bring up concerns here to move the proposal to a vote
@@ -41,6 +42,7 @@ If a project is successfully proposed it becomes an official LA Solarpunk projec
 After a project is proposed, someone is chosen as the facilitator of that project (usually the person who proposed it). If multiple people would like the role they can either co-facilitate or if they'd prefer only one they can have the LA Solarpunk group as a whole vote on it.
 
 The roles of the facilitator(s) are:
+
 - Facilitates day-to-day calls on direction, scope, and priority without needing to convene anyone
 - Is the point of contact with the partner org (if it's a partnership project)
 - Has tie-breaking authority if consensus genuinely deadlocks after the time-box runs out
@@ -56,6 +58,7 @@ Work continues until the defined end-point is reached at which point the project
 
 ## Working With External Partners
 One of the main goals of this group is to do work with local organizations, mutual aid groups, and non-profits that align with the mission of LA solarpunk. There are some guidelines when working with partners to ensure we are effective and respectful in how we work with them:
+
 - There should be a post-work plan in place for the partner. This may include continued operations support, documentation, and instructions on maintaining or working with the contribution.
 - Talk with the partner to address real problems they're experiencing vs just assuming problems they may be having. It's best if the problem and the solution are measurable.
 - The partner get's to decide what we build for them, make sure they want the thing you're proposing before you build it.

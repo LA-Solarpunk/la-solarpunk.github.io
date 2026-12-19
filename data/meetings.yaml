@@ -1,0 +1,18 @@
+# Our meetings come from CRASH Space's public calendar. On every build,
+# scripts/meetings.py reads it and picks the events whose titles match
+# `match`; the line under the navigation, the home page and the Get involved
+# page show the next ones. The site rebuilds every night, so they stay
+# current. To add, move or cancel a meeting, change it on CRASH Space's
+# calendar; nothing here needs editing.
+
+calendar: https://calendar.google.com/calendar/ical/crashspacela%40gmail.com/public/basic.ics
+# Where people can see the whole calendar.
+calendar_page: https://blog.crashspace.org/events/
+
+# Events whose titles match this (a regular expression, any case) are ours:
+# "Solarpunk Meetup", "Solar Punk Hack Day", ...
+match: solar ?punk
+
+# How many upcoming meetings to show, and how far ahead to look (days).
+show: 4
+days_ahead: 120

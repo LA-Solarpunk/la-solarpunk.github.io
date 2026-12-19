@@ -1,0 +1,67 @@
+{# Shared pieces for post listings. #}
+
+{# A post's tags as links, or nothing when it has none. #}
+{% macro tag_links(tags) -%}
+{% if tags and tag_url() %}<ul class="tag-list" aria-label="Tags">{% for tag in tags %}<li><a href="{{ tag_url(tag) }}">{{ tag }}</a></li>{% endfor %}</ul>{% endif %}
+{%- endmacro %}
+
+{# "2026-06-21 — field notes": the date, then the post's categories as links. #}
+{% macro post_meta(post, author=false) -%}
+<p class="note-date"><time datetime="{{ post.date_str }}">{{ post.date_str }}</time>
+{%- for category in post.categories %}{% if category_url() %} — <a class="category" href="{{ category_url(category) }}">{{ category }}</a>{% endif %}{% endfor %}
+{%- if author and post.author %} — {{ post.author }}{% endif %}</p>
+{%- endmacro %}
+
+{# One post in a list: title, date and category, summary, tags. `heading` is
+   h2 or h3, whichever fits under the page's own headings. #}
+{% macro post_entry(post, heading="h2") -%}
+<article class="feed-entry">
+  <{{ heading }}><a href="{{ post.full_url }}">{{ post.title }}</a></{{ heading }}>
+  {{ post_meta(post) }}
+  {% if post.description or post.excerpt %}<p>{{ post.description or post.excerpt }}</p>{% endif %}
+  {{ tag_links(post.tags) }}
+</article>
+{%- endmacro %}
+
+{# A page listing every tag or category, with how many posts each has.
+   `link` is tag_url or category_url. #}
+{% macro term_index(title, terms, link, front_matter_key) -%}
+<nav class="crumb" aria-label="Section"><a href="{{ blog_url() }}">Posts</a> /</nav>
+<h1 class="note-title">{{ title }}</h1>
+{% set all = terms.values() | sort(attribute="name") %}
+{% if all %}
+<ul class="tag-index">
+  {% for term in all %}
+  {% set n = term.posts | length %}
+  <li><a href="{{ link(term.name) }}">{{ term.name }}</a> <span class="count">{{ n }} {{ "post" if n == 1 else "posts" }}</span></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>None yet. Add <code>{{ front_matter_key }}: [one, two]</code> to a post’s front matter.</p>
+{% endif %}
+{%- endmacro %}
+
+{# The posts under one tag, category or date. #}
+{% macro post_section(crumbs, title, posts) -%}
+<nav class="crumb" aria-label="Section"><a href="{{ blog_url() }}">Posts</a> /{% for text, url in crumbs %} <a href="{{ url }}">{{ text }}</a> /{% endfor %}</nav>
+<section class="feed" aria-labelledby="section-title">
+  <h1 id="section-title">{{ title }}</h1>
+  {% for post in posts %}
+  {{ post_entry(post) }}
+  {% else %}
+  <p>No posts here yet.</p>
+  {% endfor %}
+</section>
+{%- endmacro %}
+
+{# The next meetings from CRASH Space's calendar (scripts/meetings.py). #}
+{% macro meeting_list(meetings, calendar_page="") -%}
+{% if meetings %}
+<ul class="meetings">
+  {% for m in meetings %}
+  <li><time datetime="{{ m.start }}">{{ "Today" if m.today else m.day }}</time>{% if m.time %} <span class="time">{{ m.time }}</span>{% endif %} <span class="title">{{ m.title }}</span></li>
+  {% endfor %}
+</ul>
+{% if calendar_page %}<p class="meetings-more"><a href="{{ calendar_page }}">CRASH Space’s full calendar</a></p>{% endif %}
+{% endif %}
+{%- endmacro %}

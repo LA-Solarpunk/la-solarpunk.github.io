@@ -1,0 +1,60 @@
+# LA Solarpunk — built with Sonne (https://github.com/MarkCarsonDev/Sonne).
+# Every key is documented in Sonne's README ("Configuration → Reference").
+
+site:
+  title: LA Solarpunk
+  base_url: https://lasolarpunk.com
+  description: A maker collective building sustainable and resilient technology in Los Angeles.
+  author: LA Solarpunk
+  # Shown in the strip across the top of every page, followed by the next
+  # meeting from CRASH Space's calendar (data/meetings.yaml).
+  status: Build Day on the 1st Thursday, Meetup on the 3rd, at CRASH Space in Culver City.
+  language: en
+  nav:
+    - text: Home
+      url: /
+    - text: Handbook
+      url: /handbook/
+    - text: Posts
+      url: /posts/
+    - text: Get involved
+      url: /how-to-get-involved/
+    - text: Resources
+      url: /resources/
+
+content:
+  # Obsidian-style [[links]] and ![[image.jpg|alt]] embeds, so the content
+  # folder works as an Obsidian vault.
+  wikilinks: true
+
+blog:
+  directory: posts
+  url_pattern: "{slug}"
+  posts_per_page: 20
+  # Pages for each year, month and day that has posts: /posts/2026/,
+  # /posts/2026/06/. The posts page links to the years.
+  date_archives: true
+  rss:
+    # Same address as the old site's feed, so subscribers keep receiving it.
+    path: rss.xml
+  # Tags (/posts/tags/) and categories (/posts/categories/) come from each
+  # post's front matter: `tags: [a, b]`, `categories: [field notes]`.
+
+images:
+  # Photos are dithered to four greys, which makes them a fraction of the
+  # size; the stylesheet prints them in the site's two colours. Each has a
+  # button to show the original.
+  dither: true
+  dither_method: bayer
+  dither_colors: 4
+  blog_dithered_max_width: 768
+  formats: [webp, jpg]
+
+# GitHub Pages serves folders at /name/; linking there avoids a redirect.
+url_style: directory
+
+build:
+  # Show each page's weight (HTML plus images) at its foot.
+  show_page_size: true
+  # Fail the build on accessibility problems Sonne can detect.
+  accessibility_checks: error

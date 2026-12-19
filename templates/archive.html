@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import post_section %}
+{% block content %}
+{% set y = page.archive_year %}
+{% if page.archive_type == "year" %}
+  {{ post_section([], y ~ "", page.posts) }}
+{% elif page.archive_type == "month" %}
+  {{ post_section([(y ~ "", archive_url(y))], page.archive_month_name ~ " " ~ y, page.posts) }}
+{% else %}
+  {{ post_section([(y ~ "", archive_url(y)), (page.archive_month_name, archive_url(y, page.archive_month))], page.archive_month_name ~ " " ~ page.archive_day ~ ", " ~ y, page.posts) }}
+{% endif %}
+{% endblock %}

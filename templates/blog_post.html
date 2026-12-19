@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import post_meta, tag_links %}
+{% block content %}
+<article>
+  <nav class="crumb" aria-label="Section"><a href="{{ blog_url() }}">Posts</a> /</nav>
+  <h1 class="note-title">{{ page.title }}</h1>
+  {% set minutes = [1, ((content | striptags | wordcount) / 220) | round | int] | max %}
+  {{ post_meta(page, author=true) }}
+  <p class="reading-time">{{ minutes }} min read</p>
+  {{ tag_links(page.tags) }}
+  <div class="prose">
+    {{ content }}
+  </div>
+  {% if page.related_posts %}
+  <section class="related" aria-labelledby="related-title">
+    <h2 id="related-title">Related</h2>
+    <ul>
+      {% for post in page.related_posts %}
+      <li><a href="{{ post.full_url or post.url }}">{{ post.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+  {% if page.prev_post or page.next_post %}
+  <nav class="post-nav" aria-label="More posts">
+    {% if page.prev_post %}<a href="{{ page.prev_post.url }}" rel="prev"><span class="post-nav-label">Newer</span>{{ page.prev_post.title }}</a>{% endif %}
+    {% if page.next_post %}<a href="{{ page.next_post.url }}" rel="next"><span class="post-nav-label">Older</span>{{ page.next_post.title }}</a>{% endif %}
+  </nav>
+  {% endif %}
+</article>
+{% endblock %}
