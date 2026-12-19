@@ -9,6 +9,7 @@
   {# A light or dark mode picked with the toggle, applied before the page
      draws so it doesn't flash. The toggle itself is js/scheme.js. #}
   <script>try{var s=localStorage.getItem("scheme");if(s==="light"||s==="dark")document.documentElement.dataset.scheme=s}catch(e){}</script>
+  <link rel="preload" href="/fonts/bitcount-grid-single.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/styles.css">
   {% if feed_url() %}<link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ feed_url() }}">{% endif %}
   {% block head %}{% endblock %}
