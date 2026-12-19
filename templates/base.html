@@ -54,7 +54,8 @@
     {% if site.status or data.next_meeting %}
     <p class="status">
       {{- site.status }}
-      {%- if data.next_meeting %} Next: <time datetime="{{ data.next_meeting.date }}">{{ "today" if data.next_meeting.today else data.next_meeting.label }}</time>.{% endif -%}
+      {%- set m = data.next_meeting %}
+      {%- if m %} Next: <time datetime="{{ m.start }}">{{ ("today, " ~ m.time) if m.today else m.short }}</time>.{% endif -%}
     </p>
     {% endif %}
     <button class="scheme-toggle" type="button" hidden>Dark mode</button>

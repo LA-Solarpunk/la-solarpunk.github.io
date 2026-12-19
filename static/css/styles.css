@@ -470,6 +470,30 @@ article > .tag-list { margin: -0.4rem 0 1.5rem; }
 .latest-post p { margin: 0 0 0.4rem; }
 .latest + .feed { margin-top: 3rem; }
 
+/* Upcoming meetings, from CRASH Space's calendar. */
+.upcoming { margin-top: 3.5rem; }
+.upcoming + .latest { margin-top: 3rem; }
+.meetings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.meetings li {
+  display: grid;
+  grid-template-columns: 13.5rem 7.5rem 1fr;
+  gap: 0.2rem 1rem;
+  align-items: baseline;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.meetings time { font-weight: 700; }
+.meetings .time { font: 0.8rem var(--mono); color: var(--muted); }
+.meetings-more { margin: 0.6rem 0 0; font: 0.8rem var(--mono); }
+.meetings-more a { color: var(--muted); }
+.meetings-more a:hover { color: var(--green); }
+.prose ul.meetings { margin: 1rem 0; padding: 0; border-top: 1px solid var(--rule); }
+.prose .meetings-more { margin: 0 0 1.75rem; }
+
 /* Other posts that share tags, at the foot of a post. */
 .related {
   margin-top: 3.5rem;
@@ -536,6 +560,8 @@ article > .tag-list { margin: -0.4rem 0 1.5rem; }
   .column { padding-top: 2rem; }
   .post-nav { flex-direction: column; }
   .latest-post.has-cover { grid-template-columns: 1fr; gap: 1rem; }
+  .meetings li { grid-template-columns: 1fr auto; }
+  .meetings .title { grid-column: 1 / -1; }
   .post-nav a { max-width: none; }
 }
 

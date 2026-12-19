@@ -52,7 +52,7 @@ The site prints photos dithered in its two colours, which makes them a fraction 
 
 ## Meetings
 
-The meeting schedule is in `data/meetings.yaml`. To call off a meeting, add its date to `cancelled`, and the "Next" date on the site skips it. The site rebuilds every night, so the next date stays current.
+The meeting dates on the site come from [CRASH Space's calendar](https://blog.crashspace.org/events/): any event with "Solarpunk" in its title shows up. To add, move or cancel a meeting, change it there. The site rebuilds every night, so the dates stay current. The sentence about when we meet is `status` in `sonne.yaml`.
 
 ## Previewing your changes
 

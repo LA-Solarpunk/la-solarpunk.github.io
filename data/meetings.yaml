@@ -1,19 +1,18 @@
-# When the group meets. scripts/meetings.py works out the next meeting from
-# this on every build; the line under the navigation and the Get involved
-# page show it. The site rebuilds every night, so the date stays current.
-#
-# The sentence describing the schedule is site.status in sonne.yaml: change
-# it too if the schedule changes.
+# Our meetings come from CRASH Space's public calendar. On every build,
+# scripts/meetings.py reads it and picks the events whose titles match
+# `match`; the line under the navigation, the home page and the Get involved
+# page show the next ones. The site rebuilds every night, so they stay
+# current. To add, move or cancel a meeting, change it on CRASH Space's
+# calendar; nothing here needs editing.
 
-place: CRASH Space, Culver City
+calendar: https://calendar.google.com/calendar/ical/crashspacela%40gmail.com/public/basic.ics
+# Where people can see the whole calendar.
+calendar_page: https://blog.crashspace.org/events/
 
-# Which weekday, and which of them in each month (1 = first ... 5 = fifth).
-weekday: Thursday
-weeks: [2, 4]
+# Events whose titles match this (a regular expression, any case) are ours:
+# "Solarpunk Meetup", "Solar Punk Hack Day", ...
+match: solar ?punk
 
-# Meetings that are off (holidays, moves), as YYYY-MM-DD. For example:
-#   cancelled: [2026-12-24]
-cancelled: []
-
-# One-off meetings outside the schedule, as YYYY-MM-DD.
-extra: []
+# How many upcoming meetings to show, and how far ahead to look (days).
+show: 4
+days_ahead: 120

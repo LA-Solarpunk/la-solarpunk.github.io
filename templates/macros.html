@@ -53,3 +53,15 @@
   {% endfor %}
 </section>
 {%- endmacro %}
+
+{# The next meetings from CRASH Space's calendar (scripts/meetings.py). #}
+{% macro meeting_list(meetings, calendar_page="") -%}
+{% if meetings %}
+<ul class="meetings">
+  {% for m in meetings %}
+  <li><time datetime="{{ m.start }}">{{ "Today" if m.today else m.day }}</time>{% if m.time %} <span class="time">{{ m.time }}</span>{% endif %} <span class="title">{{ m.title }}</span></li>
+  {% endfor %}
+</ul>
+{% if calendar_page %}<p class="meetings-more"><a href="{{ calendar_page }}">CRASH Space’s full calendar</a></p>{% endif %}
+{% endif %}
+{%- endmacro %}

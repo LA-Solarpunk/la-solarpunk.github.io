@@ -1,0 +1,4 @@
+# Python packages the site's scripts need, beside Sonne itself.
+# scripts/meetings.py reads CRASH Space's calendar with these.
+icalendar>=6
+recurring-ical-events>=3

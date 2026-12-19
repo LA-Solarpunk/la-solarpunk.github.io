@@ -6,8 +6,9 @@ site:
   base_url: https://lasolarpunk.com
   description: A maker collective building sustainable and resilient technology in Los Angeles.
   author: LA Solarpunk
-  # Shown in the strip across the top of every page.
-  status: We meet the 2nd and 4th Thursday of the month at CRASH Space, Culver City.
+  # Shown in the strip across the top of every page, followed by the next
+  # meeting from CRASH Space's calendar (data/meetings.yaml).
+  status: Build Day on the 1st Thursday, Meetup on the 3rd, at CRASH Space in Culver City.
   language: en
   nav:
     - text: Home

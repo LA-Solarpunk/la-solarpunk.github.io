@@ -21,6 +21,7 @@ Everything visitors read is in `content/`, which you can open as an
 
 ```bash
 pip install git+https://github.com/MarkCarsonDev/Sonne.git
+pip install -r requirements.txt   # for the meeting dates
 sonne serve        # builds, then serves http://localhost:8000
 ```
 
@@ -32,8 +33,9 @@ sonne serve        # builds, then serves http://localhost:8000
 | `content/` | Pages and posts (Markdown) |
 | `templates/` | Page layouts (Jinja2): `base.html` wraps every page; `macros.html` holds the pieces post lists share |
 | `static/` | Copied as-is: `css/styles.css`, `js/scheme.js` (the light/dark switch), `CNAME`, `.nojekyll` |
-| `data/meetings.yaml` | The meeting schedule and cancelled dates |
+| `data/meetings.yaml` | Where our meetings come from: CRASH Space's calendar |
 | `scripts/garden.py` | Builds the home page feed and redirects old `/#note` links |
-| `scripts/meetings.py` | Works out the next meeting from `data/meetings.yaml` |
+| `scripts/meetings.py` | Reads the next meetings from that calendar |
+| `requirements.txt` | Python packages the scripts need |
 | `.github/workflows/deploy.yml` | Builds and publishes on every push to `main`, and every night |
 | `output/` | The built site (not committed) |

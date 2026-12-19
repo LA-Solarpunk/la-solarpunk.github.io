@@ -3,13 +3,15 @@ title: How to get Involved with LA Solarpunk
 author: LA Solarpunk
 date: 2026-11-29
 description: How to get involved with LA Solarpunk
-# Lets the page show the next meeting (data.next_meeting, from scripts/meetings.py).
+# Lets the page list the next meetings (from scripts/meetings.py).
 jinja: true
 created: 2026-11-29T13:24
 updated: 2026-11-29T13:25
 ---
 
-Come along to a meeting at CRASH Space in Culver City: we meet the 2nd and 4th Thursday of the month{% if data.next_meeting %}, and the next one is **{{ data.next_meeting.label }}**{% endif %}.
+Come along to a meeting at CRASH Space in Culver City. Everyone is welcome, whatever your skills.
+{% from "macros.html" import meeting_list %}
+{{ meeting_list(data.upcoming_meetings, data.meetings_calendar_page) }}
 
 1. Sign up using our [interest form](https://forms.gle/BoX2YwxuLC7MRtBT7).
 2. Take a look at the (currently very small) [[handbook|handbook]].

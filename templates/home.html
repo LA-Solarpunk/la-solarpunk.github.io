@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import post_meta, tag_links %}
+{% from "macros.html" import meeting_list, post_meta, tag_links %}
 {% block head %}
   {# The old site showed every note at /#<file-name>; send those links on. #}
   <script>
@@ -14,6 +14,16 @@
 <div class="prose intro">
   {{ content }}
 </div>
+
+{% if data.upcoming_meetings %}
+<section class="upcoming" aria-labelledby="upcoming-title">
+  <div class="feed-head">
+    <h2 id="upcoming-title">Coming up</h2>
+    <a href="{{ page_url('/how-to-get-involved/') }}">Get involved</a>
+  </div>
+  {{ meeting_list(data.upcoming_meetings, data.meetings_calendar_page) }}
+</section>
+{% endif %}
 
 {% set latest = (all_blog_posts | sort(attribute="date", reverse=true) | first) if all_blog_posts else none %}
 {% if latest %}

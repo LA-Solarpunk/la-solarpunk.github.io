@@ -40,6 +40,11 @@ jobs:
         run: pip install "git+https://github.com/MarkCarsonDev/Sonne.git@7ed4125aa9edc83c56b1de324588581358ecbf9a"
 
       # --a11y-strict fails the build on accessibility problems Sonne can detect.
+      # Packages the site's scripts use (scripts/meetings.py reads CRASH
+      # Space's calendar).
+      - name: Install the scripts' packages
+        run: pip install -r requirements.txt
+
       - name: Build the site
         run: sonne build --no-progress --yes --a11y-strict
 
