@@ -19,8 +19,11 @@ Everything visitors read is in `content/`, which you can open as an
 
 ## Previewing
 
+The site is built with one fixed version of Sonne, the commit named in
+`.github/workflows/deploy.yml`. Preview with the same one:
+
 ```bash
-pip install git+https://github.com/MarkCarsonDev/Sonne.git
+pip install git+https://github.com/MarkCarsonDev/Sonne.git@7ed4125aa9edc83c56b1de324588581358ecbf9a
 pip install -r requirements.txt   # for the meeting dates
 sonne serve        # builds, then serves http://localhost:8000
 ```
